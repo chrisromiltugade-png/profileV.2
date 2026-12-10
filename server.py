@@ -31,7 +31,15 @@ class ProfileHandler(SimpleHTTPRequestHandler):
             body = self.rfile.read(length)
             profile = json.loads(body)
 
-            if not isinstance(profile, dict) or not isinstance(profile.get("basics"), dict):
+            basics = profile.get("basics") if isinstance(profile, dict) else None
+            if (
+                not isinstance(profile, dict)
+                or not isinstance(basics, dict)
+                or not (
+                    str(basics.get("name", "")).strip()
+                    or str(basics.get("handle", "")).strip()
+                )
+            ):
                 self.send_error(400, "Invalid profile")
                 return
 
