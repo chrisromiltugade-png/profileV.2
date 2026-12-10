@@ -1967,7 +1967,8 @@
 
             function setupPublicProfileView() {
                 const params = new URLSearchParams(window.location.search);
-                if (!params.has('profile')) return;
+                const isGitHubPages = window.location.hostname.endsWith('.github.io');
+                if (!params.has('profile') && !isGitHubPages) return;
                 document.body.dataset.publicProfile = 'true';
 
                 const header = document.querySelector('header');
@@ -1994,7 +1995,10 @@
                 document.title = `${state.basics.name} - Glass Profile`;
 
                 if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-                    fetch('/api/profile', { cache: 'no-store' })
+                    const publishedProfileUrl = isGitHubPages
+                        ? new URL('./published-profile.json', window.location.href)
+                        : new URL('/api/profile', window.location.origin);
+                    fetch(publishedProfileUrl, { cache: 'no-store' })
                         .then(response => response.ok ? response.json() : null)
                         .then(published => {
                             if (!published || typeof published !== 'object' || !published.basics) return;
