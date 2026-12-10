@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glassy Transparent Login Form</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'float-slow': 'float 9s ease-in-out infinite',
+                        'float-medium': 'float 7s ease-in-out infinite reverse',
+                        'float-fast': 'float 5s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 4s ease-in-out infinite',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) translateX(0px) rotate(0deg)' },
+                            '33%': { transform: 'translateY(-18px) translateX(12px) rotate(4deg)' },
+                            '66%': { transform: 'translateY(10px) translateX(-10px) rotate(-3deg)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.65', transform: 'scale(1)' },
+                            '50%': { opacity: '0.9', transform: 'scale(1.05)' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Custom Glassmorphism Utilities & Scrollbar Polish */
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Gradients */
+        .bg-ambient-dark {
+            background: radial-gradient(circle at 15% 20%, #1e1b4b 0%, #0f172a 45%, #090d16 100%);
+        }
+        .bg-ambient-light {
+            background: radial-gradient(circle at 15% 20%, #dbeafe 0%, #e0e7ff 45%, #f3e8ff 100%);
+        }
+
+        /* Main Frosted Card */
+        .glass-card {
+            backdrop-filter: blur(22px) saturate(160%);
+            -webkit-backdrop-filter: blur(22px) saturate(160%);
+            transition: all 0.35s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* Glassy Transparent Icon Container (Multi-layered specular highlight) */
+        .glass-icon-box {
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.55),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.1),
+                0 8px 20px -4px rgba(0, 0, 0, 0.2);
+            transition: all 0.25s ease;
+        }
+
+        .glass-icon-box:hover {
+            transform: translateY(-2px) scale(1.04);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.75),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.2),
+                0 12px 24px -4px rgba(99, 102, 241, 0.35);
+        }
+
+        /* Glass Input Field */
+        .glass-input {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.25s ease;
+        }
+
+        /* Custom Autofill Override so browser doesn't ruin glass transparency */
+        input:-webkit-autofill,
+        input:-webkit-autofill:hover, 
+        input:-webkit-autofill:focus {
+            -webkit-text-fill-color: inherit;
+            transition: background-color 5000s ease-in-out 0s;
+        }
+    </style>
+</head>
+<body id="app-body" class="bg-ambient-dark text-white min-h-screen flex items-center justify-center p-4 sm:p-6 relative selection:bg-indigo-500/30 selection:text-indigo-200 transition-colors duration-500">
+
+    <!-- ==================== AMBIENT FLOATING ORBS & GLASS SHAPES ==================== -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+        <!-- Vibrant Color Blobs behind the glass -->
+        <div class="absolute -top-24 -left-24 w-80 h-80 sm:w-96 sm:h-96 rounded-full bg-gradient-to-tr from-indigo-600/40 via-purple-500/35 to-pink-500/30 blur-3xl animate-pulse-glow"></div>
+        <div class="absolute -bottom-28 -right-20 w-80 h-80 sm:w-[28rem] sm:h-[28rem] rounded-full bg-gradient-to-bl from-cyan-400/35 via-blue-600/35 to-indigo-600/30 blur-3xl animate-pulse-glow" style="animation-delay: 2s;"></div>
+        <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-72 h-72 rounded-full bg-fuchsia-500/20 blur-3xl"></div>
+
+        <!-- Floating Frosted Glass Orbs (3D Specular look) -->
+        <div class="hidden sm:block absolute top-[14%] left-[18%] w-20 h-20 rounded-full bg-white/10 dark:bg-white/5 border border-white/30 backdrop-blur-md shadow-xl animate-float-slow"></div>
+        <div class="hidden sm:block absolute bottom-[16%] right-[18%] w-28 h-28 rounded-3xl rotate-12 bg-white/10 dark:bg-white/5 border border-white/25 backdrop-blur-md shadow-xl animate-float-medium"></div>
+        <div class="absolute top-[18%] right-[12%] sm:right-[24%] w-12 h-12 rounded-2xl -rotate-12 bg-white/15 dark:bg-white/5 border border-white/30 backdrop-blur-sm shadow-lg animate-float-fast"></div>
+    </div>
+
+    <!-- ==================== TOP-RIGHT GLASS THEME SWITCHER ==================== -->
+    <div class="fixed top-4 right-4 sm:top-6 sm:right-6 z-20">
+        <button id="theme-toggle" type="button" aria-label="Toggle Glass Theme"
+            class="glass-icon-box flex items-center gap-2 px-3.5 py-2 rounded-2xl bg-white/25 dark:bg-white/10 border border-white/40 dark:border-white/15 text-slate-800 dark:text-white text-xs sm:text-sm font-medium cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400/60">
+            <!-- Sun Icon (shown in dark mode) -->
+            <svg id="icon-sun" class="w-4 h-4 text-amber-300 drop-shadow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="4"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <!-- Moon Icon (shown in light mode) -->
+            <svg id="icon-moon" class="w-4 h-4 text-indigo-600 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+            <span id="theme-label">Light Glass</span>
+        </button>
+    </div>
+
+    <!-- ==================== MAIN FROSTED GLASS LOGIN CARD ==================== -->
+    <main class="relative z-10 w-full max-w-md">
+        <div class="glass-card rounded-3xl p-6 sm:p-9 bg-white/45 dark:bg-white/[0.07] border border-white/60 dark:border-white/15 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.35)]">
+            
+            <!-- Top Specular Edge Highlight -->
+            <div class="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none"></div>
+
+            <!-- Header Section with Glassy Transparent Theme Icon Badge -->
+            <div class="flex flex-col items-center text-center mb-7">
+                <!-- Glassy Layered Icon Badge -->
+                <div class="relative mb-4 group">
+                    <!-- Subtle glow behind badge -->
+                    <div class="absolute -inset-1.5 rounded-3xl bg-gradient-to-tr from-indigo-500/40 to-cyan-400/40 blur-md opacity-75 group-hover:opacity-100 transition duration-300"></div>
+                    
+                    <!-- Main Frosted Icon Container -->
+                    <div class="glass-icon-box relative w-16 h-16 rounded-2xl bg-gradient-to-br from-white/50 to-white/15 dark:from-white/20 dark:to-white/5 border border-white/60 dark:border-white/25 flex items-center justify-center">
+                        <!-- Custom Glassy Transparent Shield/User SVG with Translucent Fills -->
+                        <svg class="w-8 h-8" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+                            <defs>
+                                <linearGradient id="glassIconGrad" x1="4" y1="4" x2="28" y2="28" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#ffffff" stop-opacity="0.9"/>
+                                    <stop offset="100%" stop-color="#a5b4fc" stop-opacity="0.35"/>
+                                </linearGradient>
+                                <linearGradient id="glassIconAccent" x1="8" y1="6" x2="24" y2="26" gradientUnits="userSpaceOnUse">
+                                    <stop offset="0%" stop-color="#818cf8" stop-opacity="0.55"/>
+                                    <stop offset="100%" stop-color="#38bdf8" stop-opacity="0.25"/>
+                                </linearGradient>
+                            </defs>
+                            <!-- Translucent Glass Layer Back -->
+                            <rect x="6" y="4" width="20" height="24" rx="6" fill="url(#glassIconAccent)" stroke="url(#glassIconGrad)" stroke-width="1.5"/>
+                            <!-- User Head -->
+                            <circle cx="16" cy="12.5" r="3.5" fill="white" fill-opacity="0.35" stroke="currentColor" stroke-width="1.6"/>
+                            <!-- User Shoulders -->
+                            <path d="M10.5 22.5C10.5 19.7386 12.9624 17.5 16 17.5C19.0376 17.5 21.5 19.7386 21.5 22.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                        </svg>
+                    </div>
+                </div>
+
+                <h1 class="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
+                    Welcome Back
+                </h1>
+                <p class="mt-1.5 text-xs sm:text-sm text-slate-600 dark:text-slate-300/80">
+                    Sign in to access your workspace
+                </p>
+            </div>
+
+            <!-- Interactive Status / Notification Message Box (Replaces alert) -->
+            <div id="feedback-banner" role="alert" class="hidden mb-5 rounded-2xl px-4 py-3 text-xs sm:text-sm font-medium border backdrop-blur-md transition-all duration-300 flex items-center gap-2.5">
+                <span id="feedback-icon" class="shrink-0"></span>
+                <span id="feedback-text"></span>
+            </div>
+
+            <!-- Login Form -->
+            <form id="login-form" class="space-y-4" novalidate>
+                
+                <!-- Email / Username Input -->
+                <div>
+                    <label for="email" class="block text-xs font-medium uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
+                        Email or Username
+                    </label>
+                    <div class="relative flex items-center group">
+                        <!-- Glassy Inline Left Icon Badge -->
+                        <div class="absolute left-2 w-9 h-9 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 backdrop-blur-md flex items-center justify-center text-slate-700 dark:text-indigo-200 pointer-events-none transition-colors group-focus-within:border-indigo-400/70 group-focus-within:text-indigo-500 dark:group-focus-within:text-indigo-300 shadow-sm">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="2" y="4" width="20" height="16" rx="4" fill="currentColor" fill-opacity="0.12"></rect>
+                                <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7"></path>
+                            </svg>
+                        </div>
+
+                        <input 
+                            type="email" 
+                            id="email" 
+                            name="email"
+                            autocomplete="email"
+                            placeholder="name@example.com"
+                            required
+                            class="glass-input w-full pl-13 pr-4 py-3 rounded-2xl bg-white/35 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400/70 text-sm focus:outline-none focus:bg-white/55 dark:focus:bg-white/[0.11] focus:border-indigo-400/80 focus:ring-2 focus:ring-indigo-400/30"
+                            style="padding-left: 3.25rem;"
+                        />
+                    </div>
+                </div>
+
+                <!-- Password Input -->
+                <div>
+                    <label for="password" class="block text-xs font-medium uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
+                        Password
+                    </label>
+                    <div class="relative flex items-center group">
+                        <!-- Glassy Inline Left Lock Icon Badge -->
+                        <div class="absolute left-2 w-9 h-9 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 backdrop-blur-md flex items-center justify-center text-slate-700 dark:text-indigo-200 pointer-events-none transition-colors group-focus-within:border-indigo-400/70 group-focus-within:text-indigo-500 dark:group-focus-within:text-indigo-300 shadow-sm">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <rect x="3" y="11" width="18" height="11" rx="3" fill="currentColor" fill-opacity="0.14"></rect>
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                <circle cx="12" cy="16" r="1"></circle>
+                            </svg>
+                        </div>
+
+                        <input 
+                            type="password" 
+                            id="password" 
+                            name="password"
+                            autocomplete="current-password"
+                            placeholder="••••••••"
+                            required
+                            class="glass-input w-full py-3 rounded-2xl bg-white/35 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-slate-900 dark:text-white placeholder-slate-500 dark:placeholder-slate-400/70 text-sm focus:outline-none focus:bg-white/55 dark:focus:bg-white/[0.11] focus:border-indigo-400/80 focus:ring-2 focus:ring-indigo-400/30"
+                            style="padding-left: 3.25rem; padding-right: 3.25rem;"
+                        />
+
+                        <!-- Glassy Show/Hide Password Toggle Button -->
+                        <button 
+                            type="button" 
+                            id="toggle-password" 
+                            aria-label="Show password"
+                            class="absolute right-2 w-9 h-9 rounded-xl bg-white/30 dark:bg-white/5 hover:bg-white/55 dark:hover:bg-white/15 border border-white/40 dark:border-white/10 backdrop-blur-md flex items-center justify-center text-slate-600 dark:text-slate-300 transition-all cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400/50"
+                        >
+                            <!-- Eye Icon -->
+                            <svg id="eye-open" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z" fill="currentColor" fill-opacity="0.1"></path>
+                                <circle cx="12" cy="12" r="3"></circle>
+                            </svg>
+                            <!-- Eye Off Icon -->
+                            <svg id="eye-closed" class="w-4 h-4 hidden" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"></path>
+                                <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"></path>
+                                <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"></path>
+                                <line x1="2" y1="2" x2="22" y2="22"></line>
+                            </svg>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Remember Me & Forgot Password -->
+                <div class="flex items-center justify-between pt-1 text-xs sm:text-sm">
+                    <label class="inline-flex items-center gap-2.5 cursor-pointer select-none group">
+                        <div class="relative flex items-center justify-center">
+                            <input type="checkbox" id="remember-me" class="peer sr-only">
+                            <div class="w-4 h-4 rounded-md bg-white/40 dark:bg-white/10 border border-white/60 dark:border-white/25 backdrop-blur-sm peer-checked:bg-indigo-500 peer-checked:border-indigo-400 transition-all"></div>
+                            <svg class="w-3 h-3 text-white absolute opacity-0 peer-checked:opacity-100 transition-opacity pointer-events-none" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                                <polyline points="20 6 9 17 4 12"></polyline>
+                            </svg>
+                        </div>
+                        <span class="text-slate-700 dark:text-slate-300 group-hover:text-slate-900 dark:group-hover:text-white transition-colors">
+                            Remember me
+                        </span>
+                    </label>
+
+                    <a href="#forgot" id="forgot-link" class="font-medium text-indigo-600 dark:text-indigo-300 hover:text-indigo-500 dark:hover:text-indigo-200 underline-offset-4 hover:underline transition-colors">
+                        Forgot password?
+                    </a>
+                </div>
+
+                <!-- Primary Glowing Glass Sign-In Button -->
+                <button 
+                    type="submit" 
+                    id="submit-btn"
+                    class="w-full mt-2 py-3.5 px-5 rounded-2xl font-semibold text-sm text-white bg-gradient-to-r from-indigo-500/90 via-blue-500/90 to-cyan-500/90 hover:from-indigo-500 hover:via-blue-500 hover:to-cyan-400 border border-white/40 shadow-[0_10px_28px_-6px_rgba(99,102,241,0.65)] hover:shadow-[0_14px_32px_-4px_rgba(99,102,241,0.85)] active:scale-[0.98] transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                >
+                    <span id="btn-text">Sign In</span>
+                    <!-- Glassy Arrow Icon -->
+                    <svg id="btn-arrow" class="w-4 h-4 transition-transform duration-200 group-hover:translate-x-1" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14"></path>
+                        <path d="m12 5 7 7-7 7"></path>
+                    </svg>
+                    <!-- Loading Spinner (Hidden by default) -->
+                    <svg id="btn-spinner" class="w-4 h-4 animate-spin hidden" viewBox="0 0 24 24" fill="none">
+                        <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle>
+                        <path class="opacity-90" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path>
+                    </svg>
+                </button>
+            </form>
+
+            <!-- Divider -->
+            <div class="relative my-6 flex items-center justify-center">
+                <div class="w-full border-t border-slate-400/30 dark:border-white/15"></div>
+                <span class="px-3 text-xs uppercase tracking-wider text-slate-600 dark:text-slate-400 bg-transparent shrink-0">
+                    Or continue with
+                </span>
+                <div class="w-full border-t border-slate-400/30 dark:border-white/15"></div>
+            </div>
+
+            <!-- Glassy Social Login Icon Buttons -->
+            <div class="grid grid-cols-3 gap-3">
+                <!-- Google Glass Button -->
+                <button type="button" data-provider="Google" aria-label="Continue with Google"
+                    class="social-btn glass-icon-box py-3 rounded-2xl bg-white/40 dark:bg-white/[0.08] border border-white/60 dark:border-white/15 flex items-center justify-center text-slate-800 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24">
+                        <path fill="currentColor" fill-opacity="0.85" d="M21.35 11.1h-9.17v2.73h6.51c-.33 3.81-3.5 5.44-6.5 5.44C8.36 19.27 5 16.25 5 12c0-4.1 3.2-7.27 7.2-7.27c3.09 0 4.9 1.97 4.9 1.97L19 4.72S16.56 2 12.1 2C6.42 2 2.03 6.8 2.03 12c0 5.05 4.13 10 10.22 10c5.35 0 9.25-3.67 9.25-9.09c0-1.15-.15-1.81-.15-1.81Z"/>
+                    </svg>
+                </button>
+
+                <!-- Apple Glass Button -->
+                <button type="button" data-provider="Apple" aria-label="Continue with Apple"
+                    class="social-btn glass-icon-box py-3 rounded-2xl bg-white/40 dark:bg-white/[0.08] border border-white/60 dark:border-white/15 flex items-center justify-center text-slate-800 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.85">
+                        <path d="M17.05 20.28c-.98.95-2.05.8-3.08.35c-1.09-.46-2.09-.48-3.24 0c-1.44.62-2.2.44-3.06-.35C2.79 15.25 3.51 7.59 9.05 7.31c1.35.07 2.29.74 3.08.8c1.18-.24 2.31-.93 3.57-.84c1.51.12 2.65.72 3.4 1.8c-3.12 1.87-2.38 5.98.48 7.13c-.57 1.5-1.31 2.99-2.54 4.09l.01-.01ZM12.03 7.25c-.15-2.23 1.66-4.07 3.74-4.25c.29 2.58-2.34 4.5-3.74 4.25Z"/>
+                    </svg>
+                </button>
+
+                <!-- GitHub Glass Button -->
+                <button type="button" data-provider="GitHub" aria-label="Continue with GitHub"
+                    class="social-btn glass-icon-box py-3 rounded-2xl bg-white/40 dark:bg-white/[0.08] border border-white/60 dark:border-white/15 flex items-center justify-center text-slate-800 dark:text-white cursor-pointer focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="currentColor" fill-opacity="0.85">
+                        <path d="M12 2A10 10 0 0 0 2 12c0 4.42 2.87 8.17 6.84 9.5c.5.08.66-.23.66-.5v-1.69c-2.77.6-3.36-1.34-3.36-1.34c-.46-1.16-1.11-1.47-1.11-1.47c-.91-.62.07-.6.07-.6c1 .07 1.53 1.03 1.53 1.03c.87 1.52 2.34 1.07 2.91.83c.09-.65.35-1.09.63-1.34c-2.22-.25-4.55-1.11-4.55-4.92c0-1.11.38-2 1.03-2.71c-.1-.25-.45-1.29.1-2.64c0 0 .84-.27 2.75 1.02c.79-.22 1.65-.33 2.5-.33c.85 0 1.71.11 2.5.33c1.91-1.29 2.75-1.02 2.75-1.02c.55 1.35.2 2.39.1 2.64c.65.71 1.03 1.6 1.03 2.71c0 3.82-2.34 4.66-4.57 4.91c.36.31.69.92.69 1.85V21c0 .27.16.59.67.5C19.14 20.16 22 16.42 22 12A10 10 0 0 0 12 2Z"/>
+                    </svg>
+                </button>
+            </div>
+
+            <!-- Footer Sign Up Link -->
+            <p class="mt-6 text-center text-xs sm:text-sm text-slate-600 dark:text-slate-300/80">
+                Don't have an account?
+                <a href="#signup" id="signup-link" class="font-semibold text-indigo-600 dark:text-indigo-300 hover:text-indigo-500 dark:hover:text-indigo-200 underline-offset-4 hover:underline transition-colors">
+                    Create one
+                </a>
+            </p>
+        </div>
+    </main>
+
+    <!-- ==================== INTERACTIVE JAVASCRIPT ==================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            // DOM Elements
+            const htmlEl = document.documentElement;
+            const bodyEl = document.getElementById('app-body');
+            const themeToggleBtn = document.getElementById('theme-toggle');
+            const themeLabel = document.getElementById('theme-label');
+            const iconSun = document.getElementById('icon-sun');
+            const iconMoon = document.getElementById('icon-moon');
+
+            const loginForm = document.getElementById('login-form');
+            const emailInput = document.getElementById('email');
+            const passwordInput = document.getElementById('password');
+            const togglePasswordBtn = document.getElementById('toggle-password');
+            const eyeOpen = document.getElementById('eye-open');
+            const eyeClosed = document.getElementById('eye-closed');
+
+            const submitBtn = document.getElementById('submit-btn');
+            const btnText = document.getElementById('btn-text');
+            const btnArrow = document.getElementById('btn-arrow');
+            const btnSpinner = document.getElementById('btn-spinner');
+
+            const feedbackBanner = document.getElementById('feedback-banner');
+            const feedbackText = document.getElementById('feedback-text');
+            const feedbackIcon = document.getElementById('feedback-icon');
+
+            // 1. Dark / Light Frosted Glass Theme Toggle
+            themeToggleBtn.addEventListener('click', () => {
+                const isDark = htmlEl.classList.toggle('dark');
+                if (isDark) {
+                    bodyEl.classList.remove('bg-ambient-light');
+                    bodyEl.classList.add('bg-ambient-dark');
+                    themeLabel.textContent = 'Light Glass';
+                    iconSun.classList.remove('hidden');
+                    iconMoon.classList.add('hidden');
+                } else {
+                    bodyEl.classList.remove('bg-ambient-dark');
+                    bodyEl.classList.add('bg-ambient-light');
+                    themeLabel.textContent = 'Dark Glass';
+                    iconSun.classList.add('hidden');
+                    iconMoon.classList.remove('hidden');
+                }
+            });
+
+            // 2. Show / Hide Password Toggle
+            togglePasswordBtn.addEventListener('click', () => {
+                const isPassword = passwordInput.type === 'password';
+                passwordInput.type = isPassword ? 'text' : 'password';
+                togglePasswordBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+                eyeOpen.classList.toggle('hidden', isPassword);
+                eyeClosed.classList.toggle('hidden', !isPassword);
+            });
+
+            // Helper: Show Glass Notification Banner
+            function showFeedback(message, type = 'info') {
+                feedbackBanner.classList.remove(
+                    'hidden',
+                    'bg-rose-500/20', 'border-rose-400/50', 'text-rose-800', 'dark:text-rose-200',
+                    'bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-800', 'dark:text-emerald-200',
+                    'bg-indigo-500/20', 'border-indigo-400/50', 'text-indigo-800', 'dark:text-indigo-200'
+                );
+
+                if (type === 'error') {
+                    feedbackBanner.classList.add('bg-rose-500/20', 'border-rose-400/50', 'text-rose-800', 'dark:text-rose-200');
+                    feedbackIcon.innerHTML = `<svg class="w-4 h-4 text-rose-500 dark:text-rose-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>`;
+                } else if (type === 'success') {
+                    feedbackBanner.classList.add('bg-emerald-500/20', 'border-emerald-400/50', 'text-emerald-800', 'dark:text-emerald-200');
+                    feedbackIcon.innerHTML = `<svg class="w-4 h-4 text-emerald-500 dark:text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>`;
+                } else {
+                    feedbackBanner.classList.add('bg-indigo-500/20', 'border-indigo-400/50', 'text-indigo-800', 'dark:text-indigo-200');
+                    feedbackIcon.innerHTML = `<svg class="w-4 h-4 text-indigo-500 dark:text-indigo-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>`;
+                }
+
+                feedbackText.textContent = message;
+            }
+
+            // 3. Form Submission with Validation & Simulated Auth
+            loginForm.addEventListener('submit', (e) => {
+                e.preventDefault();
+                const emailVal = emailInput.value.trim();
+                const passVal = passwordInput.value.trim();
+
+                if (!emailVal || !emailVal.includes('@')) {
+                    showFeedback('Please enter a valid email address.', 'error');
+                    emailInput.focus();
+                    return;
+                }
+
+                if (passVal.length < 6) {
+                    showFeedback('Password must be at least 6 characters long.', 'error');
+                    passwordInput.focus();
+                    return;
+                }
+
+                // Loading State
+                submitBtn.disabled = true;
+                btnText.textContent = 'Signing in...';
+                btnArrow.classList.add('hidden');
+                btnSpinner.classList.remove('hidden');
+
+                setTimeout(() => {
+                    submitBtn.disabled = false;
+                    btnText.textContent = 'Sign In';
+                    btnArrow.classList.remove('hidden');
+                    btnSpinner.classList.add('hidden');
+                    showFeedback(`Welcome back, ${emailVal}! Login successful.`, 'success');
+                    sessionStorage.setItem('profile_logged_in', 'true');
+                    setTimeout(() => {
+                        if (window.location.hostname.endsWith('.github.io')) {
+                            window.location.href = new URL(
+                                './orca_share_media1796902587037_7536755708421905668.html',
+                                window.location.href
+                            ).href;
+                        } else {
+                            window.location.href = './orca_share_media1796902587037_7536755708421905668.html';
+                        }
+                    }, 600);
+                }, 1100);
+            });
+
+            // 4. Interactive Social & Auxiliary Links
+            document.querySelectorAll('.social-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const provider = btn.getAttribute('data-provider');
+                    showFeedback(`Connecting to ${provider} authentication...`, 'info');
+                });
+            });
+
+            document.getElementById('forgot-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showFeedback('Password reset link instructions sent if account exists.', 'info');
+            });
+
+            document.getElementById('signup-link').addEventListener('click', (e) => {
+                e.preventDefault();
+                showFeedback('Switching to registration view...', 'info');
+            });
+        });
+    </script>
+</body>
+</html>

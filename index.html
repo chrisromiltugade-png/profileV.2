@@ -1931,7 +1931,13 @@
 
             document.getElementById('signout-btn').addEventListener('click', () => {
                 sessionStorage.removeItem('profile_logged_in');
-                if (window.location.protocol === 'file:') {
+                const params = new URLSearchParams(window.location.search);
+                if (window.location.hostname.endsWith('.github.io')) {
+                    window.location.href = new URL(
+                        './login.html',
+                        window.location.href
+                    ).href;
+                } else if (window.location.protocol === 'file:') {
                     window.location.href = './orca_share_media1796902565845_7536755619534616606.html';
                 } else {
                     const loginUrl = new URL(window.location.href);
