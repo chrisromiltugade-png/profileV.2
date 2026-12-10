@@ -1,0 +1,2024 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Glassmorphism Edit Profile Studio</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    animation: {
+                        'float-slow': 'float 10s ease-in-out infinite',
+                        'float-medium': 'float 7.5s ease-in-out infinite reverse',
+                        'float-fast': 'float 5.5s ease-in-out infinite',
+                        'pulse-glow': 'pulseGlow 5s ease-in-out infinite',
+                        'equalizer-1': 'eq 0.9s ease-in-out infinite',
+                        'equalizer-2': 'eq 0.6s ease-in-out infinite 0.2s',
+                        'equalizer-3': 'eq 1.1s ease-in-out infinite 0.4s',
+                    },
+                    keyframes: {
+                        float: {
+                            '0%, 100%': { transform: 'translateY(0px) translateX(0px) rotate(0deg)' },
+                            '33%': { transform: 'translateY(-16px) translateX(10px) rotate(4deg)' },
+                            '66%': { transform: 'translateY(10px) translateX(-10px) rotate(-3deg)' },
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { opacity: '0.65', transform: 'scale(1)' },
+                            '50%': { opacity: '0.9', transform: 'scale(1.06)' },
+                        },
+                        eq: {
+                            '0%, 100%': { height: '4px' },
+                            '50%': { height: '14px' },
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --glass-blur: 22px;
+            --glass-bg-dark: rgba(255, 255, 255, 0.07);
+            --glass-bg-light: rgba(255, 255, 255, 0.55);
+            --glass-radius: 24px;
+            --accent-from: #6366f1;
+            --accent-via: #3b82f6;
+            --accent-to: #06b6d4;
+            --accent-glow: rgba(99, 102, 241, 0.45);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            overflow-x: hidden;
+        }
+
+        /* Ambient Background Gradients */
+        .bg-ambient-dark {
+            background: radial-gradient(circle at 12% 18%, #1e1b4b 0%, #0f172a 48%, #070b14 100%);
+        }
+        .bg-ambient-light {
+            background: radial-gradient(circle at 12% 18%, #dbeafe 0%, #e0e7ff 48%, #f5d0fe 100%);
+        }
+
+        /* Dynamic Frosted Glass Card */
+        .glass-card {
+            backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+            -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(165%);
+            border-radius: var(--glass-radius);
+            transition: background-color 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease, border-radius 0.25s ease;
+        }
+
+        html.dark .glass-card-surface {
+            background-color: var(--glass-bg-dark);
+        }
+        html:not(.dark) .glass-card-surface {
+            background-color: var(--glass-bg-light);
+        }
+
+        /* Glassy Transparent Icon Container (Multi-layered specular highlight) */
+        .glass-icon-box {
+            backdrop-filter: blur(14px) saturate(180%);
+            -webkit-backdrop-filter: blur(14px) saturate(180%);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.55),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.12),
+                0 6px 18px -4px rgba(0, 0, 0, 0.2);
+            transition: all 0.22s ease;
+        }
+
+        .glass-icon-box:hover {
+            transform: translateY(-1px) scale(1.03);
+            box-shadow: 
+                inset 0 1px 1px rgba(255, 255, 255, 0.8),
+                inset 0 -1px 2px rgba(255, 255, 255, 0.2),
+                0 10px 22px -4px var(--accent-glow);
+        }
+
+        /* Glass Input & Control */
+        .glass-input {
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.22s ease;
+        }
+
+        /* Dynamic Accent Gradient Button */
+        .accent-gradient-btn {
+            background: linear-gradient(135deg, var(--accent-from), var(--accent-via), var(--accent-to));
+            box-shadow: 0 10px 26px -6px var(--accent-glow);
+        }
+        .accent-gradient-btn:hover {
+            filter: brightness(1.08);
+            box-shadow: 0 14px 30px -4px var(--accent-glow);
+        }
+
+        /* Custom Range Slider */
+        input[type="range"].glass-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            height: 6px;
+            border-radius: 999px;
+            background: rgba(148, 163, 184, 0.3);
+            outline: none;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--accent-from), var(--accent-to));
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+            transition: transform 0.15s ease;
+        }
+        input[type="range"].glass-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.15);
+        }
+
+        /* Hide Scrollbar on Horizontal Tab Strip */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+    </style>
+</head>
+<body id="app-body" class="bg-ambient-dark text-slate-900 dark:text-white min-h-screen relative selection:bg-indigo-500/30 transition-colors duration-500">
+
+    <!-- ==================== AMBIENT FLOATING ORBS & GLASS SHAPES ==================== -->
+    <div class="fixed inset-0 overflow-hidden pointer-events-none z-0" aria-hidden="true">
+        <div id="orb-1" class="absolute -top-28 -left-24 w-96 h-96 rounded-full opacity-45 blur-3xl animate-pulse-glow" style="background: radial-gradient(circle, var(--accent-from), transparent 70%);"></div>
+        <div id="orb-2" class="absolute -bottom-32 -right-24 w-[28rem] h-[28rem] rounded-full opacity-40 blur-3xl animate-pulse-glow" style="background: radial-gradient(circle, var(--accent-to), transparent 70%); animation-delay: 2.2s;"></div>
+        <div class="absolute top-1/2 left-1/3 -translate-y-1/2 w-80 h-80 rounded-full bg-fuchsia-500/15 blur-3xl"></div>
+
+        <!-- Floating 3D Frosted Orbs -->
+        <div class="hidden md:block absolute top-[10%] left-[8%] w-20 h-20 rounded-full bg-white/10 dark:bg-white/5 border border-white/30 backdrop-blur-md shadow-xl animate-float-slow"></div>
+        <div class="hidden md:block absolute bottom-[12%] right-[8%] w-28 h-28 rounded-3xl rotate-12 bg-white/10 dark:bg-white/5 border border-white/25 backdrop-blur-md shadow-xl animate-float-medium"></div>
+        <div class="absolute top-[16%] right-[14%] w-12 h-12 rounded-2xl -rotate-12 bg-white/15 dark:bg-white/5 border border-white/30 backdrop-blur-sm shadow-lg animate-float-fast"></div>
+    </div>
+
+    <!-- ==================== TOAST NOTIFICATION BANNER ==================== -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 pointer-events-none flex flex-col gap-2 max-w-sm w-[calc(100%-2.5rem)] sm:w-auto"></div>
+
+    <!-- ==================== VIBE PHOTO LIGHTBOX ==================== -->
+    <div id="vibe-photo-lightbox" class="fixed inset-0 z-[100] hidden items-center justify-center p-4 bg-slate-950/85 backdrop-blur-xl" role="dialog" aria-modal="true" aria-label="Vibe photo viewer">
+        <button type="button" id="close-vibe-lightbox" aria-label="Close photo viewer"
+            class="absolute top-4 right-4 w-11 h-11 rounded-full bg-white/15 border border-white/30 text-white flex items-center justify-center cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+        <button type="button" id="previous-vibe-photo" aria-label="Previous photo"
+            class="absolute left-3 sm:left-6 w-11 h-11 rounded-full bg-white/15 border border-white/30 text-white flex items-center justify-center cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M15 18l-6-6 6-6"/></svg>
+        </button>
+        <img id="vibe-lightbox-image" src="" alt="Expanded vibe photo"
+            class="max-w-[88vw] max-h-[82vh] object-contain rounded-3xl border border-white/30 shadow-2xl">
+        <button type="button" id="next-vibe-photo" aria-label="Next photo"
+            class="absolute right-3 sm:right-6 w-11 h-11 rounded-full bg-white/15 border border-white/30 text-white flex items-center justify-center cursor-pointer">
+            <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 18l6-6-6-6"/></svg>
+        </button>
+    </div>
+
+    <!-- ==================== TOP HEADER BAR ==================== -->
+    <header class="relative z-20 max-w-7xl mx-auto px-3 sm:px-6 pt-3 sm:pt-6 pb-3 flex flex-wrap items-center justify-between gap-2 sm:gap-3">
+        <!-- Brand / Title with Glassy Transparent Icon -->
+        <div class="flex items-center gap-3 min-w-0">
+            <div class="glass-icon-box w-11 h-11 rounded-2xl bg-gradient-to-br from-white/50 to-white/15 dark:from-white/20 dark:to-white/5 border border-white/60 dark:border-white/20 flex items-center justify-center">
+                <svg class="w-6 h-6" viewBox="0 0 28 28" fill="none">
+                    <rect x="4" y="4" width="20" height="20" rx="6" fill="currentColor" fill-opacity="0.16" stroke="currentColor" stroke-width="1.7"/>
+                    <circle cx="14" cy="11.5" r="3" fill="currentColor" fill-opacity="0.3" stroke="currentColor" stroke-width="1.6"/>
+                    <path d="M9 20.5C9 18.0147 11.2386 16 14 16C16.7614 16 19 18.0147 19 20.5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+                </svg>
+            </div>
+            <div>
+                <h1 class="text-lg sm:text-xl font-bold tracking-tight text-slate-900 dark:text-white leading-tight">
+                    Edit Profile
+                </h1>
+                <p class="text-xs text-slate-600 dark:text-slate-300/75">
+                    Customize your glass identity & live card
+                </p>
+            </div>
+        </div>
+
+        <!-- Top Action Controls -->
+        <div class="w-full sm:w-auto flex flex-wrap items-center justify-end gap-1.5 sm:gap-2">
+            <!-- Mobile Preview Toggle -->
+            <button id="mobile-preview-toggle" type="button"
+                class="lg:hidden glass-icon-box px-3.5 py-2 rounded-2xl bg-white/35 dark:bg-white/10 border border-white/50 dark:border-white/15 text-xs font-semibold flex items-center gap-1.5 cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
+                    <circle cx="12" cy="12" r="3"/>
+                </svg>
+                <span id="mobile-preview-label">Preview</span>
+            </button>
+
+            <!-- Reset Button -->
+            <button id="reset-btn" type="button" title="Reset to Default"
+                class="glass-icon-box p-2.5 rounded-2xl bg-white/35 dark:bg-white/10 border border-white/50 dark:border-white/15 text-slate-700 dark:text-slate-200 cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/>
+                    <path d="M3 3v5h5"/>
+                </svg>
+            </button>
+
+            <!-- Save Changes Button -->
+            <button id="save-btn" type="button"
+                class="accent-gradient-btn px-3 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-white border border-white/40 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 transition-transform">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+                    <polyline points="17 21 17 13 7 13 7 21"/>
+                    <polyline points="7 3 7 8 15 8"/>
+                </svg>
+                <span>Save Changes</span>
+            </button>
+
+            <button id="upload-profile-btn" type="button"
+                class="accent-gradient-btn px-3 sm:px-5 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold text-white border border-white/40 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer active:scale-95 transition-transform">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 16V4"/>
+                    <path d="M7 9l5-5 5 5"/>
+                    <path d="M5 20h14"/>
+                </svg>
+                <span>Upload Profile</span>
+            </button>
+
+            <button id="signout-btn" type="button"
+                class="glass-icon-box px-3 sm:px-4 py-2.5 rounded-2xl bg-white/35 dark:bg-white/10 border border-white/50 dark:border-white/15 text-xs sm:text-sm font-semibold text-slate-700 dark:text-slate-200 flex items-center justify-center gap-1.5 sm:gap-2 cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M10 17l5-5-5-5"/>
+                    <path d="M15 12H3"/>
+                    <path d="M14 3h5a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-5"/>
+                </svg>
+                <span>Sign Out</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- ==================== MAIN SPLIT WORKSPACE ==================== -->
+    <main class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 pb-12 pt-2 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- ==================== LEFT COLUMN: 5-TAB GLASS EDITOR ==================== -->
+        <section id="editor-column" class="lg:col-span-7 glass-card glass-card-surface border border-white/60 dark:border-white/15 shadow-[0_24px_60px_-15px_rgba(0,0,0,0.35)] overflow-hidden relative">
+            <!-- Top Specular Highlight -->
+            <div class="absolute inset-x-10 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/80 to-transparent pointer-events-none"></div>
+
+            <!-- 5-Tab Navigation Strip -->
+            <nav aria-label="Profile Editor Sections" class="p-3 sm:p-4 border-b border-slate-400/20 dark:border-white/10 bg-white/20 dark:bg-black/15">
+                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar" role="tablist">
+                    
+                    <!-- Tab 1: Basics -->
+                    <button type="button" role="tab" data-tab="basics" aria-selected="true"
+                        class="tab-btn active-tab flex-1 min-w-[92px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer border">
+                        <span class="glass-icon-box w-7 h-7 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="8" r="4" fill="currentColor" fill-opacity="0.2"/>
+                                <path d="M20 21a8 8 0 0 0-16 0"/>
+                            </svg>
+                        </span>
+                        <span>Basics</span>
+                    </button>
+
+                    <!-- Tab 2: Links -->
+                    <button type="button" role="tab" data-tab="links" aria-selected="false"
+                        class="tab-btn flex-1 min-w-[92px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer border">
+                        <span class="glass-icon-box w-7 h-7 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/>
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>
+                            </svg>
+                        </span>
+                        <span>Links</span>
+                    </button>
+
+                    <!-- Tab 3: Vibes -->
+                    <button type="button" role="tab" data-tab="vibes" aria-selected="false"
+                        class="tab-btn flex-1 min-w-[92px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer border">
+                        <span class="glass-icon-box w-7 h-7 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m12 3-1.912 5.813a2 2 0 0 1-1.275 1.275L3 12l5.813 1.912a2 2 0 0 1 1.275 1.275L12 21l1.912-5.813a2 2 0 0 1 1.275-1.275L21 12l-5.813-1.912a2 2 0 0 1-1.275-1.275L12 3Z" fill="currentColor" fill-opacity="0.2"/>
+                            </svg>
+                        </span>
+                        <span>Vibes</span>
+                    </button>
+
+                    <!-- Tab 4: Share -->
+                    <button type="button" role="tab" data-tab="share" aria-selected="false"
+                        class="tab-btn flex-1 min-w-[92px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer border">
+                        <span class="glass-icon-box w-7 h-7 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="18" cy="5" r="3" fill="currentColor" fill-opacity="0.2"/>
+                                <circle cx="6" cy="12" r="3" fill="currentColor" fill-opacity="0.2"/>
+                                <circle cx="18" cy="19" r="3" fill="currentColor" fill-opacity="0.2"/>
+                                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/>
+                                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/>
+                            </svg>
+                        </span>
+                        <span>Share</span>
+                    </button>
+
+                    <!-- Tab 5: Style Theme -->
+                    <button type="button" role="tab" data-tab="theme" aria-selected="false"
+                        class="tab-btn flex-1 min-w-[108px] flex items-center justify-center gap-2 px-3 py-2.5 rounded-2xl text-xs sm:text-sm font-semibold transition-all cursor-pointer border">
+                        <span class="glass-icon-box w-7 h-7 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center shrink-0">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/>
+                                <circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/>
+                                <circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>
+                                <circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/>
+                                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" fill="currentColor" fill-opacity="0.15"/>
+                            </svg>
+                        </span>
+                        <span>Style Theme</span>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Tab Content Panels -->
+            <div class="p-5 sm:p-7">
+
+                <!-- ==================== PANEL 1: BASICS ==================== -->
+                <div id="panel-basics" class="tab-panel space-y-5">
+                    <div class="flex items-center justify-between">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Profile Basics</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-300/75">Your core identity, avatar, and availability</p>
+                        </div>
+                    </div>
+
+                    <!-- Avatar Upload & Glass Presets -->
+                    <div class="p-4 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/50 dark:border-white/10 flex flex-col sm:flex-row items-center gap-4">
+                        <div class="relative group shrink-0">
+                            <div id="editor-avatar-preview" class="w-20 h-20 rounded-3xl overflow-hidden border-2 border-white/70 dark:border-white/25 shadow-lg flex items-center justify-center bg-gradient-to-tr from-indigo-500 to-cyan-400 text-white text-2xl font-bold">
+                                <!-- Populated via JS -->
+                            </div>
+                            <label for="avatar-upload" class="absolute -bottom-1.5 -right-1.5 glass-icon-box w-8 h-8 rounded-xl bg-white/80 dark:bg-slate-900/80 border border-white/60 dark:border-white/20 flex items-center justify-center cursor-pointer text-slate-800 dark:text-white" title="Upload Photo">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                                    <circle cx="12" cy="13" r="4"/>
+                                </svg>
+                            </label>
+                            <input type="file" id="avatar-upload" accept="image/*" class="hidden">
+                        </div>
+
+                        <div class="flex-1 text-center sm:text-left">
+                            <span class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2">
+                                Choose Glass Avatar or Upload
+                            </span>
+                            <div id="avatar-presets" class="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                                <!-- Preset buttons injected by JS -->
+                            </div>
+                        </div>
+
+                    </div>
+
+                    <!-- Display Name & Handle -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-name" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
+                                Display Name
+                            </label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-2.5 w-8 h-8 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center text-slate-700 dark:text-indigo-200 pointer-events-none">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                </span>
+                                <input type="text" id="input-name" maxlength="32" placeholder="Your Name"
+                                    class="glass-input w-full pl-12 pr-4 py-2.5 rounded-2xl bg-white/35 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="input-handle" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
+                                Username Handle
+                            </label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-2.5 w-8 h-8 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center text-slate-700 dark:text-indigo-200 font-bold text-sm pointer-events-none">
+                                    @
+                                </span>
+                                <input type="text" id="input-handle" maxlength="24" placeholder="username"
+                                    class="glass-input w-full pl-12 pr-4 py-2.5 rounded-2xl bg-white/35 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Role / Headline & Location -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="input-role" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
+                                Role / Title
+                            </label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-2.5 w-8 h-8 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center text-slate-700 dark:text-indigo-200 pointer-events-none">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                                </span>
+                                <input type="text" id="input-role" maxlength="44" placeholder="UI/UX Designer & Creator"
+                                    class="glass-input w-full pl-12 pr-4 py-2.5 rounded-2xl bg-white/35 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label for="input-location" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
+                                Location
+                            </label>
+                            <div class="relative flex items-center">
+                                <span class="absolute left-2.5 w-8 h-8 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center text-slate-700 dark:text-indigo-200 pointer-events-none">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                </span>
+                                <input type="text" id="input-location" maxlength="36" placeholder="Manila, Philippines"
+                                    class="glass-input w-full pl-12 pr-4 py-2.5 rounded-2xl bg-white/35 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bio with Live Character Counter -->
+                    <div>
+                        <div class="flex items-center justify-between mb-1.5 ml-1 mr-1">
+                            <label for="input-bio" class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                Short Bio
+                            </label>
+                            <span id="bio-counter" class="text-xs text-slate-500 dark:text-slate-400 font-medium">0 / 160</span>
+                        </div>
+                        <textarea id="input-bio" rows="3" maxlength="160" placeholder="Tell people about yourself..."
+                            class="glass-input w-full p-3.5 rounded-2xl bg-white/35 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40 resize-none"></textarea>
+                    </div>
+
+                    <!-- Open to Work / Collaboration Toggle -->
+                    <div class="p-4 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/50 dark:border-white/10 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="glass-icon-box w-10 h-10 rounded-xl bg-emerald-500/20 border border-emerald-400/40 flex items-center justify-center text-emerald-500 dark:text-emerald-300">
+                                <span class="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping"></span>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Available for Collabs</p>
+                                <p class="text-xs text-slate-600 dark:text-slate-400">Display a glowing status badge on your card</p>
+                            </div>
+                        </div>
+                        <label class="relative inline-flex items-center cursor-pointer">
+                            <input type="checkbox" id="toggle-available" class="sr-only peer">
+                            <div class="w-11 h-6 bg-slate-400/40 dark:bg-white/15 rounded-full peer peer-checked:bg-emerald-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all peer-checked:after:translate-x-5"></div>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 2: LINKS ==================== -->
+                <div id="panel-links" class="tab-panel hidden space-y-5">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Social & Portfolio Links</h2>
+                            <p class="text-xs text-slate-600 dark:text-slate-300/75">Add, reorder, or toggle visibility of your glass links</p>
+                        </div>
+                    </div>
+
+                    <!-- Add New Link Form -->
+                    <form id="add-link-form" class="p-4 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/50 dark:border-white/10 space-y-3">
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5">
+                            <div class="sm:col-span-4">
+                                <label for="new-link-platform" class="sr-only">Platform</label>
+                                <select id="new-link-platform"
+                                    class="glass-input w-full px-3 py-2.5 rounded-xl bg-white/50 dark:bg-slate-900/70 border border-white/50 dark:border-white/15 text-xs sm:text-sm font-medium focus:outline-none">
+                                    <option value="portfolio">Portfolio / Web</option>
+                                    <option value="instagram">Instagram</option>
+                                    <option value="tiktok">TikTok</option>
+                                    <option value="facebook">Facebook</option>
+                                    <option value="github">GitHub</option>
+                                    <option value="youtube">YouTube</option>
+                                    <option value="x">X (Twitter)</option>
+                                </select>
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label for="new-link-title" class="sr-only">Label</label>
+                                <input type="text" id="new-link-title" placeholder="Button Label (e.g. My Work)" maxlength="28"
+                                    class="glass-input w-full px-3 py-2.5 rounded-xl bg-white/40 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-xs sm:text-sm focus:outline-none">
+                            </div>
+                            <div class="sm:col-span-4">
+                                <label for="new-link-url" class="sr-only">URL</label>
+                                <input type="url" id="new-link-url" placeholder="https://..." required
+                                    class="glass-input w-full px-3 py-2.5 rounded-xl bg-white/40 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-xs sm:text-sm focus:outline-none">
+                            </div>
+                        </div>
+                        <button type="submit"
+                            class="accent-gradient-btn w-full sm:w-auto px-4 py-2 rounded-xl text-xs font-semibold text-white border border-white/40 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                            <span>Add Glass Link</span>
+                        </button>
+                    </form>
+
+                    <!-- Active Links List -->
+                    <div id="links-editor-list" class="space-y-2.5">
+                        <!-- Dynamically populated link cards -->
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 3: VIBES ==================== -->
+                <div id="panel-vibes" class="tab-panel hidden space-y-5">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Current Vibes & Mood</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-300/75">Express what you're feeling, listening to, and into right now</p>
+                    </div>
+
+                    <!-- Mood Selector Grid -->
+                    <div>
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 ml-1">
+                            Select Active Mood
+                        </span>
+                        <div id="mood-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Custom Status Thought Bubble -->
+                    <div>
+                        <label for="input-vibe-note" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-1.5 ml-1">
+                            Status Thought / Note
+                        </label>
+                        <input type="text" id="input-vibe-note" maxlength="60" placeholder="Building dreamy glass interfaces..."
+                            class="glass-input w-full px-4 py-2.5 rounded-2xl bg-white/35 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/40">
+                    </div>
+
+                    <!-- Now Playing Music Widget -->
+                    <div class="p-4 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/50 dark:border-white/10 space-y-3">
+                        <div class="flex items-center justify-between">
+                            <div class="flex items-center gap-2.5">
+                                <span class="glass-icon-box w-8 h-8 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                                </span>
+                                <span class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-200">Favorite Spotify Song</span>
+                            </div>
+                            <label class="relative inline-flex items-center cursor-pointer">
+                                <input type="checkbox" id="toggle-music" class="sr-only peer">
+                                <div class="w-10 h-5 bg-slate-400/40 dark:bg-white/15 rounded-full peer peer-checked:bg-indigo-500 transition-colors after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:after:translate-x-5"></div>
+                            </label>
+                        </div>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                            <input type="text" id="input-song-title" maxlength="36" placeholder="Track Title (e.g. Midnight City)"
+                                class="glass-input w-full px-3.5 py-2 rounded-xl bg-white/40 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-xs sm:text-sm focus:outline-none">
+                            <input type="text" id="input-song-artist" maxlength="36" placeholder="Artist (e.g. M83)"
+                                class="glass-input w-full px-3.5 py-2 rounded-xl bg-white/40 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-xs sm:text-sm focus:outline-none">
+                        </div>
+                        <input type="url" id="input-spotify-url" placeholder="Spotify song link"
+                            class="glass-input w-full px-3.5 py-2 rounded-xl bg-white/40 dark:bg-white/[0.06] border border-white/50 dark:border-white/15 text-xs sm:text-sm focus:outline-none">
+                    </div>
+
+                    <!-- Interest / Aesthetic Chips -->
+                    <div>
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2 ml-1">
+                            Aesthetic Tags (Pick up to 5)
+                        </span>
+                        <div id="interest-chips" class="flex flex-wrap gap-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Vibes Photo Gallery -->
+                    <div>
+                        <div class="flex items-center justify-between mb-2 ml-1">
+                            <span class="text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                                Vibe Photos (Up to 6)
+                            </span>
+                            <label for="vibe-photo-upload"
+                                class="accent-gradient-btn px-3 py-2 rounded-xl text-xs font-semibold text-white border border-white/40 flex items-center gap-1.5 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 5v14M5 12h14"/></svg>
+                                Insert Photos
+                            </label>
+                            <input type="file" id="vibe-photo-upload" accept="image/*" multiple class="hidden">
+                        </div>
+                        <div id="vibe-photo-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                            <!-- Populated via JS -->
+                        </div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 4: SHARE ==================== -->
+                <div id="panel-share" class="tab-panel hidden space-y-5">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Share Your Glass Card</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-300/75">Copy your custom URL or let friends scan your QR pass</p>
+                    </div>
+
+                    <!-- Copyable Profile URL Box -->
+                    <div class="p-4 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/50 dark:border-white/10 space-y-2.5">
+                        <label for="share-url-input" class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300">
+                            Your Public Profile Link
+                        </label>
+                        <div class="flex items-center gap-2">
+                            <input type="text" id="share-url-input" readonly
+                                class="glass-input flex-1 px-3.5 py-2.5 rounded-xl bg-white/45 dark:bg-black/25 border border-white/50 dark:border-white/15 text-xs sm:text-sm font-mono text-slate-800 dark:text-indigo-200 focus:outline-none">
+                            <button type="button" id="copy-link-btn"
+                                class="accent-gradient-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white border border-white/40 flex items-center gap-1.5 shrink-0 cursor-pointer">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                                <span>Copy</span>
+                            </button>
+                            <button type="button" id="native-share-link-btn"
+                                class="glass-icon-box px-3.5 py-2.5 rounded-xl bg-white/45 dark:bg-white/10 border border-white/50 dark:border-white/15 text-xs sm:text-sm font-semibold text-slate-800 dark:text-white flex items-center gap-1.5 shrink-0 cursor-pointer"
+                                title="Open iPhone Share Sheet / AirDrop">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="18" cy="5" r="3"/>
+                                    <circle cx="6" cy="12" r="3"/>
+                                    <circle cx="18" cy="19" r="3"/>
+                                    <path d="M8.59 13.51l6.83 3.98M15.41 6.51l-6.82 3.98"/>
+                                </svg>
+                                <span>AirDrop</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Interactive Frosted QR Pass Card -->
+                    <div class="p-5 rounded-3xl bg-gradient-to-br from-white/40 to-white/10 dark:from-white/10 dark:to-white/[0.03] border border-white/60 dark:border-white/20 flex flex-col sm:flex-row items-center gap-5">
+                        <!-- Generated SVG QR Matrix -->
+                        <div class="glass-icon-box p-3.5 rounded-2xl bg-white/85 dark:bg-white/95 text-slate-900 shrink-0 shadow-xl">
+                            <img id="qr-image" class="w-32 h-32" alt="Profile QR code">
+                        </div>
+
+                        <div class="text-center sm:text-left space-y-2.5 flex-1">
+                            <div class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 text-[11px] font-semibold">
+                                <span>Instant Scan Pass</span>
+                            </div>
+                            <h3 id="qr-card-title" class="text-base font-bold text-slate-900 dark:text-white">@alexrivera</h3>
+                            <p class="text-xs text-slate-600 dark:text-slate-300/80">
+                                Point any smartphone camera to open your interactive glass profile instantly.
+                            </p>
+                            <div class="pt-1 flex flex-wrap justify-center sm:justify-start gap-2">
+                                <button type="button" data-share="X" class="quick-share-btn glass-icon-box px-3 py-1.5 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 text-xs font-semibold cursor-pointer">
+                                    Share to X
+                                </button>
+                                <button type="button" data-share="Messenger" class="quick-share-btn glass-icon-box px-3 py-1.5 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 text-xs font-semibold cursor-pointer">
+                                    Messenger
+                                </button>
+                                <button type="button" data-share="Instagram Story" class="quick-share-btn glass-icon-box px-3 py-1.5 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 text-xs font-semibold cursor-pointer">
+                                    Story Card
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- HD Drop -->
+                    <div class="p-4 sm:p-5 rounded-3xl bg-gradient-to-br from-white/40 to-white/10 dark:from-white/10 dark:to-white/[0.03] border border-white/60 dark:border-white/20 space-y-3">
+                        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                            <div>
+                                <h3 class="text-sm font-bold text-slate-900 dark:text-white">HD Drop</h3>
+                                <p class="text-xs text-slate-600 dark:text-slate-300/75">Upload photos, videos, PDFs, or other files</p>
+                            </div>
+                            <label for="hd-drop-input"
+                                class="accent-gradient-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold text-white border border-white/40 flex items-center justify-center gap-2 cursor-pointer">
+                                Add HD Files
+                            </label>
+                            <input type="file" id="hd-drop-input" multiple accept="image/*,video/*,.pdf,.zip,.rar,.doc,.docx,.ppt,.pptx" class="hidden">
+                        </div>
+                        <div id="hd-drop-list" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div>
+                    </div>
+                </div>
+
+                <!-- ==================== PANEL 5: STYLE THEME ==================== -->
+                <div id="panel-theme" class="tab-panel hidden space-y-5">
+                    <div>
+                        <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white">Glass Style & Theme</h2>
+                        <p class="text-xs text-slate-600 dark:text-slate-300/75">Tune frosted blur, transparency, corner radius, and accent glow</p>
+                    </div>
+
+                    <!-- Dark / Light Glass Mode Switcher -->
+                    <div class="p-4 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/50 dark:border-white/10 flex items-center justify-between gap-4">
+                        <div class="flex items-center gap-3">
+                            <div class="glass-icon-box w-10 h-10 rounded-xl bg-white/40 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center">
+                                <svg id="theme-panel-icon" class="w-5 h-5 text-amber-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <circle cx="12" cy="12" r="4"/>
+                                    <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+                                </svg>
+                            </div>
+                            <div>
+                                <p class="text-sm font-semibold text-slate-900 dark:text-white">Glass Surface Mode</p>
+                                <p id="mode-desc" class="text-xs text-slate-600 dark:text-slate-400">Currently using Dark Smoked Glass</p>
+                            </div>
+                        </div>
+                        <button type="button" id="theme-mode-btn"
+                            class="glass-icon-box px-3.5 py-2 rounded-xl bg-white/50 dark:bg-white/15 border border-white/60 dark:border-white/20 text-xs font-semibold cursor-pointer">
+                            Switch Mode
+                        </button>
+                    </div>
+
+                    <!-- Accent Color Presets -->
+                    <div>
+                        <span class="block text-xs font-semibold uppercase tracking-wider text-slate-700 dark:text-slate-300 mb-2.5 ml-1">
+                            Accent Glow Palette
+                        </span>
+                        <div id="accent-presets" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                            <!-- Injected via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Glass Frost & Transparency Sliders -->
+                    <div class="p-4 rounded-2xl bg-white/30 dark:bg-white/[0.04] border border-white/50 dark:border-white/10 space-y-4">
+                        <!-- Blur Slider -->
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-700 dark:text-slate-300">Frosted Blur Intensity</span>
+                                <span id="val-blur" class="text-indigo-600 dark:text-indigo-300">22px</span>
+                            </div>
+                            <input type="range" id="slider-blur" min="4" max="36" value="22" class="glass-slider w-full">
+                        </div>
+
+                        <!-- Opacity Slider -->
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-700 dark:text-slate-300">Glass Tint Opacity</span>
+                                <span id="val-opacity" class="text-indigo-600 dark:text-indigo-300">7%</span>
+                            </div>
+                            <input type="range" id="slider-opacity" min="3" max="24" value="7" class="glass-slider w-full">
+                        </div>
+
+                        <!-- Corner Radius Slider -->
+                        <div>
+                            <div class="flex justify-between text-xs font-semibold mb-1.5">
+                                <span class="text-slate-700 dark:text-slate-300">Card Corner Roundness</span>
+                                <span id="val-radius" class="text-indigo-600 dark:text-indigo-300">24px</span>
+                            </div>
+                            <input type="range" id="slider-radius" min="12" max="36" value="24" class="glass-slider w-full">
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <!-- ==================== RIGHT COLUMN: LIVE INTERACTIVE PROFILE PREVIEW ==================== -->
+        <aside id="preview-column" class="hidden lg:block lg:col-span-5 lg:sticky lg:top-6">
+            <div class="flex items-center justify-between mb-2.5 px-1">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300/80 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+                    Live Card Preview
+                </span>
+                <span class="text-[11px] text-slate-500 dark:text-slate-400">Updates in real time</span>
+            </div>
+
+            <!-- Live Preview Glass Card -->
+            <div class="glass-card glass-card-surface border border-white/65 dark:border-white/20 shadow-[0_28px_70px_-15px_rgba(0,0,0,0.45)] overflow-hidden relative">
+                <!-- Specular Top Rim -->
+                <div class="absolute inset-x-8 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/90 to-transparent pointer-events-none z-10"></div>
+
+                <!-- Decorative Gradient Cover Banner -->
+                <div id="preview-banner" class="h-28 w-full relative overflow-hidden" style="background: linear-gradient(135deg, var(--accent-from), var(--accent-via), var(--accent-to));">
+                    <div class="absolute inset-0 bg-white/10 backdrop-blur-[2px]"></div>
+                    <!-- Availability Floating Pill -->
+                    <div id="preview-available-badge" class="absolute top-3.5 right-3.5 px-3 py-1 rounded-full bg-black/30 backdrop-blur-md border border-white/30 text-white text-[11px] font-semibold flex items-center gap-1.5 shadow-sm">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                        <span>Open to Collab</span>
+                    </div>
+                </div>
+
+                <!-- Card Body -->
+                <div class="px-6 pb-7 -mt-12 relative">
+                    <!-- Centered Avatar -->
+                    <div class="relative flex items-end justify-center mb-2">
+                        <div class="relative">
+                            <div id="preview-avatar" class="w-24 h-24 rounded-3xl overflow-hidden border-4 border-white/75 dark:border-slate-900/70 shadow-xl flex items-center justify-center bg-gradient-to-tr from-indigo-500 to-cyan-400 text-white text-3xl font-bold">
+                                <!-- Populated via JS -->
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Active Mood Glass Pill -->
+                    <div id="preview-mood-pill" class="mx-auto mb-3 w-fit glass-icon-box px-3.5 py-1.5 rounded-2xl bg-white/55 dark:bg-white/10 border border-white/60 dark:border-white/20 text-xs font-semibold flex items-center justify-center gap-1.5">
+                        <span id="preview-mood-emoji">✨</span>
+                        <span id="preview-mood-label">Creative Flow</span>
+                    </div>
+
+                    <!-- Identity Details -->
+                    <div class="text-center">
+                        <div class="flex items-center justify-center gap-1.5">
+                            <h2 id="preview-name" class="text-xl font-bold text-slate-900 dark:text-white tracking-tight">Alex Rivera</h2>
+                            <!-- Glass Verified Seal -->
+                            <svg class="w-4 h-4 text-cyan-500 dark:text-cyan-300 shrink-0" viewBox="0 0 24 24" fill="currentColor">
+                                <path d="M12 2L14.8 4.2L18.4 3.8L19.8 7.1L23 8.9L22.2 12.4L23 15.9L19.8 17.7L18.4 21L14.8 20.6L12 22.8L9.2 20.6L5.6 21L4.2 17.7L1 15.9L1.8 12.4L1 8.9L4.2 7.1L5.6 3.8L9.2 4.2L12 2ZM10.5 16.2L17.2 9.5L15.8 8.1L10.5 13.4L8.2 11.1L6.8 12.5L10.5 16.2Z"/>
+                            </svg>
+                        </div>
+                        <p id="preview-handle" class="text-xs font-medium text-indigo-600 dark:text-indigo-300">@alexrivera</p>
+                        
+                        <div class="mt-2 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-xs text-slate-600 dark:text-slate-300/85">
+                            <span id="preview-role" class="font-medium">Product Designer & Creative Dev</span>
+                            <span id="preview-role-location-dot" class="opacity-40">•</span>
+                            <span id="preview-location-wrap" class="inline-flex items-center gap-1">
+                                <svg class="w-3.5 h-3.5 opacity-75" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                                <span id="preview-location">Manila, PH</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Bio -->
+                    <p id="preview-bio" class="mt-3.5 text-xs sm:text-sm leading-relaxed text-slate-700 dark:text-slate-200/90 text-center">
+                        Crafting translucent digital experiences, interactive interfaces, and cozy late-night code.
+                    </p>
+
+                    <!-- Status Thought Bubble -->
+                    <div id="preview-vibe-note-box" class="mt-3.5 px-3.5 py-2 rounded-2xl bg-white/40 dark:bg-white/[0.06] border border-white/50 dark:border-white/10 text-xs text-slate-700 dark:text-slate-200 flex items-center justify-center gap-2 text-center">
+                        <span class="opacity-70">💭</span>
+                        <span id="preview-vibe-note" class="italic">Designing glassy UI systems ✨</span>
+                    </div>
+
+                    <!-- Interest Chips -->
+                    <div id="preview-chips" class="mt-3.5 flex flex-wrap items-center justify-center gap-1.5">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <!-- Vibe Photo Gallery -->
+                    <div id="preview-vibe-photos" class="mt-4 grid grid-cols-3 gap-2 justify-items-center">
+                        <!-- Injected via JS -->
+                    </div>
+
+                    <!-- Now Playing Glass Mini Player -->
+                    <a id="preview-music-card" href="#" target="_blank" rel="noopener noreferrer"
+                        class="mt-4 p-3 rounded-2xl bg-white/45 dark:bg-white/[0.07] border border-white/55 dark:border-white/15 flex items-center justify-between gap-3 cursor-pointer">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <div class="glass-icon-box w-9 h-9 rounded-xl accent-gradient-btn text-white flex items-center justify-center shrink-0">
+                                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+                            </div>
+                            <div class="min-w-0">
+                                <p id="preview-song-title" class="text-xs font-bold text-slate-900 dark:text-white truncate">Midnight City</p>
+                                <p id="preview-song-artist" class="text-[11px] text-slate-600 dark:text-slate-300/75 truncate">M83 • Favorite on Spotify</p>
+                            </div>
+                        </div>
+                        <!-- Animated Equalizer Bars -->
+                        <div class="flex items-end gap-0.5 h-4 pr-1 shrink-0" aria-hidden="true">
+                            <span class="w-1 bg-indigo-500 dark:bg-cyan-300 rounded-full animate-equalizer-1"></span>
+                            <span class="w-1 bg-indigo-500 dark:bg-cyan-300 rounded-full animate-equalizer-2"></span>
+                            <span class="w-1 bg-indigo-500 dark:bg-cyan-300 rounded-full animate-equalizer-3"></span>
+                        </div>
+                    </a>
+                    <div id="preview-spotify-player" class="mt-2 hidden overflow-hidden rounded-2xl border border-white/55 dark:border-white/15 bg-black/70">
+                        <iframe id="spotify-embed" title="Spotify player" class="block w-full h-[152px]" allow="encrypted-media" loading="lazy"></iframe>
+                    </div>
+
+                    <!-- Live Social & Portfolio Links Stack -->
+                    <div id="preview-links-list" class="mt-4 space-y-2">
+                        <!-- Injected via JS -->
+                    </div>
+
+
+                    <!-- HD Drop Files -->
+                    <div id="preview-hd-drop-list" class="mt-4 grid grid-cols-1 gap-2 hidden">
+                        <!-- Injected via JS -->
+                    </div>
+                </div>
+            </div>
+        </aside>
+    </main>
+
+    <!-- ==================== APPLICATION LOGIC ==================== -->
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const STORAGE_KEY = 'glass_profile_studio_v1';
+            const PUBLIC_PROFILE_KEY = 'glass_public_profile_v1';
+
+            // Platform SVG Icons (Glassy Transparent Style)
+            const PLATFORM_ICONS = {
+                portfolio: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="10" fill="currentColor" fill-opacity="0.12"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>`,
+                instagram: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="2" y="2" width="20" height="20" rx="5" fill="currentColor" fill-opacity="0.12"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>`,
+                tiktok: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"/></svg>`,
+                facebook: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z" fill="currentColor" fill-opacity="0.12"/></svg>`,
+                github: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"/><path d="M9 18c-4.51 2-5-2-7-2"/></svg>`,
+                youtube: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M22.54 6.42a2.78 2.78 0 0 0-1.94-2C18.88 4 12 4 12 4s-6.88 0-8.6.46a2.78 2.78 0 0 0-1.94 2A29 29 0 0 0 1 11.75a29 29 0 0 0 .46 5.33A2.78 2.78 0 0 0 3.4 19c1.72.46 8.6.46 8.6.46s6.88 0 8.6-.46a2.78 2.78 0 0 0 1.94-2 29 29 0 0 0 .46-5.25 29 29 0 0 0-.46-5.33z" fill="currentColor" fill-opacity="0.12"/><polygon points="9.75 15.02 15.5 11.75 9.75 8.48 9.75 15.02"/></svg>`,
+                x: `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 4l11.733 16h4.267l-11.733 -16z"/><path d="M4 20l6.768 -6.768m2.46 -2.46l6.772 -6.772"/></svg>`
+            };
+
+            const AVATAR_PRESETS = [
+                { id: 'aurora', label: 'AR', gradient: 'from-indigo-500 via-blue-500 to-cyan-400' },
+                { id: 'sunset', label: '✨', gradient: 'from-rose-500 via-pink-500 to-amber-400' },
+                { id: 'emerald', label: '🌿', gradient: 'from-emerald-500 via-teal-500 to-cyan-400' },
+                { id: 'cosmic', label: '🪐', gradient: 'from-violet-600 via-purple-500 to-fuchsia-400' },
+                { id: 'cyber', label: '⚡', gradient: 'from-sky-500 via-indigo-500 to-purple-500' }
+            ];
+
+            const MOOD_OPTIONS = [
+                { id: 'creative', emoji: '✨', label: 'Creative Flow' },
+                { id: 'building', emoji: '🚀', label: 'Deep Focus' },
+                { id: 'chill', emoji: '🎧', label: 'Lo-Fi Chill' },
+                { id: 'coffee', emoji: '☕', label: 'Caffeinated' },
+                { id: 'gaming', emoji: '🎮', label: 'AFK Gaming' },
+                { id: 'travel', emoji: '🌴', label: 'Exploring' }
+            ];
+
+            const INTEREST_OPTIONS = [
+                'Glassmorphism', 'UI/UX Design', 'Frontend Dev', 'Photography',
+                'Synthwave', 'Coffee', 'Minimalism', 'AI Art', 'Gaming', 'Travel'
+            ];
+
+            const ACCENT_PRESETS = [
+                { id: 'indigo-cyan', name: 'Ocean Prism', from: '#6366f1', via: '#3b82f6', to: '#06b6d4', glow: 'rgba(99, 102, 241, 0.45)' },
+                { id: 'rose-amber', name: 'Sunset Glass', from: '#f43f5e', via: '#ec4899', to: '#f59e0b', glow: 'rgba(244, 63, 94, 0.45)' },
+                { id: 'emerald-teal', name: 'Aurora Mint', from: '#10b981', via: '#14b8a6', to: '#06b6d4', glow: 'rgba(16, 185, 129, 0.45)' },
+                { id: 'violet-fuchsia', name: 'Nebula Glow', from: '#8b5cf6', via: '#a855f7', to: '#ec4899', glow: 'rgba(139, 92, 246, 0.45)' },
+                { id: 'sky-indigo', name: 'Arctic Ice', from: '#0ea5e9', via: '#38bdf8', to: '#818cf8', glow: 'rgba(14, 165, 233, 0.45)' },
+                { id: 'amber-orange', name: 'Solar Quartz', from: '#f59e0b', via: '#f97316', to: '#ef4444', glow: 'rgba(245, 158, 11, 0.45)' }
+            ];
+
+            // Default State
+            const DEFAULT_STATE = {
+                basics: {
+                    name: '',
+                    handle: '',
+                    role: '',
+                    location: '',
+                    bio: '',
+                    available: true,
+                    avatarType: 'preset',
+                    avatarPreset: 'aurora',
+                    avatarDataUrl: ''
+                },
+                links: [],
+                vibes: {
+                    mood: 'creative',
+                    note: '',
+                    musicEnabled: false,
+                    songTitle: '',
+                    songArtist: '',
+                    spotifyUrl: '',
+                    interests: [],
+                    photos: []
+                },
+                theme: {
+                    darkMode: true,
+                    accentId: 'indigo-cyan',
+                    blur: 22,
+                    opacity: 7,
+                    radius: 24
+                },
+                hdDrops: [],
+                sharePhotos: [],
+                shareLinks: []
+            };
+
+            // Load State from LocalStorage or use Default
+            let state = loadState();
+
+            function loadState() {
+                try {
+                    const params = new URLSearchParams(window.location.search);
+                    const saved = localStorage.getItem(params.has('profile') ? PUBLIC_PROFILE_KEY : STORAGE_KEY)
+                        || localStorage.getItem(STORAGE_KEY);
+                    if (saved) {
+                        const parsed = JSON.parse(saved);
+                        return {
+                            basics: { ...DEFAULT_STATE.basics, ...parsed.basics },
+                            links: Array.isArray(parsed.links) ? parsed.links : DEFAULT_STATE.links,
+                            vibes: { ...DEFAULT_STATE.vibes, ...parsed.vibes },
+                            theme: { ...DEFAULT_STATE.theme, ...parsed.theme },
+                            hdDrops: Array.isArray(parsed.hdDrops) ? parsed.hdDrops : [],
+                            sharePhotos: Array.isArray(parsed.sharePhotos) ? parsed.sharePhotos : [],
+                            shareLinks: Array.isArray(parsed.shareLinks) ? parsed.shareLinks : []
+                        };
+                    }
+                } catch (e) {
+                    console.warn('Could not load saved profile:', e);
+                }
+                return JSON.parse(JSON.stringify(DEFAULT_STATE));
+            }
+
+            function getSpotifyEmbedUrl(url) {
+                if (!url) return '';
+                try {
+                    const parsed = new URL(url);
+                    if (!parsed.hostname.endsWith('spotify.com')) return '';
+                    const parts = parsed.pathname.split('/').filter(Boolean);
+                    const typeIndex = parts.findIndex(part => ['track', 'album', 'playlist', 'episode', 'show'].includes(part));
+                    if (typeIndex === -1 || !parts[typeIndex + 1]) return '';
+                    return `https://open.spotify.com/embed/${parts[typeIndex]}/${parts[typeIndex + 1]}?utm_source=profile&theme=0`;
+                } catch (error) {
+                    return '';
+                }
+            }
+
+            // Toast Notification Helper
+            function showToast(message) {
+                const container = document.getElementById('toast-container');
+                const toast = document.createElement('div');
+                toast.className = 'glass-card px-4 py-3 rounded-2xl bg-slate-900/85 dark:bg-white/15 border border-white/30 text-white text-xs sm:text-sm font-medium shadow-2xl backdrop-blur-xl flex items-center gap-2.5 transition-all duration-300 translate-y-2 opacity-0';
+                toast.innerHTML = `
+                    <span class="w-5 h-5 rounded-full bg-emerald-400/25 border border-emerald-300/50 flex items-center justify-center text-emerald-300 shrink-0">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                    </span>
+                    <span>${message}</span>
+                `;
+                container.appendChild(toast);
+                requestAnimationFrame(() => {
+                    toast.classList.remove('translate-y-2', 'opacity-0');
+                });
+                setTimeout(() => {
+                    toast.classList.add('translate-y-2', 'opacity-0');
+                    setTimeout(() => toast.remove(), 300);
+                }, 2600);
+            }
+
+            // ==================== TAB NAVIGATION ====================
+            const tabBtns = document.querySelectorAll('.tab-btn');
+            const tabPanels = document.querySelectorAll('.tab-panel');
+
+            function updateTabStyles(activeTabName) {
+                tabBtns.forEach(btn => {
+                    const isActive = btn.getAttribute('data-tab') === activeTabName;
+                    btn.setAttribute('aria-selected', isActive ? 'true' : 'false');
+                    if (isActive) {
+                        btn.classList.add('bg-white/65', 'dark:bg-white/15', 'border-white/70', 'dark:border-white/25', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+                        btn.classList.remove('border-transparent', 'text-slate-600', 'dark:text-slate-300/75', 'hover:bg-white/30', 'dark:hover:bg-white/5');
+                    } else {
+                        btn.classList.remove('bg-white/65', 'dark:bg-white/15', 'border-white/70', 'dark:border-white/25', 'text-slate-900', 'dark:text-white', 'shadow-sm');
+                        btn.classList.add('border-transparent', 'text-slate-600', 'dark:text-slate-300/75', 'hover:bg-white/30', 'dark:hover:bg-white/5');
+                    }
+                });
+
+                tabPanels.forEach(panel => {
+                    panel.classList.toggle('hidden', panel.id !== `panel-${activeTabName}`);
+                });
+            }
+
+            tabBtns.forEach(btn => {
+                btn.addEventListener('click', () => updateTabStyles(btn.getAttribute('data-tab')));
+            });
+            updateTabStyles('basics');
+
+            // Mobile Preview Drawer Toggle
+            const mobilePreviewBtn = document.getElementById('mobile-preview-toggle');
+            const mobilePreviewLabel = document.getElementById('mobile-preview-label');
+            const editorCol = document.getElementById('editor-column');
+            const previewCol = document.getElementById('preview-column');
+            let showingMobilePreview = false;
+
+            mobilePreviewBtn.addEventListener('click', () => {
+                showingMobilePreview = !showingMobilePreview;
+                if (showingMobilePreview) {
+                    editorCol.classList.add('hidden', 'lg:block');
+                    previewCol.classList.remove('hidden');
+                    mobilePreviewLabel.textContent = 'Edit';
+                } else {
+                    editorCol.classList.remove('hidden');
+                    previewCol.classList.add('hidden', 'lg:block');
+                    mobilePreviewLabel.textContent = 'Preview';
+                }
+            });
+
+            // ==================== RENDER FUNCTIONS ====================
+
+            // Render Avatar Helper
+            function renderAvatarHTML(targetEl, sizeClass = 'text-2xl') {
+                if (state.basics.avatarType === 'upload' && state.basics.avatarDataUrl) {
+                    targetEl.className = targetEl.className.replace(/bg-gradient-to-tr\s+\S+\s+\S+\s+\S+/g, '');
+                    targetEl.innerHTML = `<img src="${state.basics.avatarDataUrl}" alt="Profile Avatar" class="w-full h-full object-cover">`;
+                } else {
+                    const preset = AVATAR_PRESETS.find(p => p.id === state.basics.avatarPreset) || AVATAR_PRESETS[0];
+                    const initials = state.basics.name.trim()
+                        ? state.basics.name.trim().split(' ').map(n => n[0]).slice(0, 2).join('').toUpperCase()
+                        : preset.label;
+                    const displaySymbol = preset.id === 'aurora' ? initials : preset.label;
+                    targetEl.innerHTML = `<div class="w-full h-full bg-gradient-to-tr ${preset.gradient} flex items-center justify-center ${sizeClass} font-bold text-white select-none">${displaySymbol}</div>`;
+                }
+            }
+
+            // Render Avatar Presets in Basics Tab
+            function renderAvatarPresets() {
+                const container = document.getElementById('avatar-presets');
+                container.innerHTML = '';
+                AVATAR_PRESETS.forEach(preset => {
+                    const isSelected = state.basics.avatarType === 'preset' && state.basics.avatarPreset === preset.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `w-9 h-9 rounded-xl bg-gradient-to-tr ${preset.gradient} text-white text-xs font-bold flex items-center justify-center cursor-pointer transition-all border-2 ${isSelected ? 'border-white scale-110 shadow-md' : 'border-white/30 opacity-80 hover:opacity-100'}`;
+                    btn.textContent = preset.label;
+                    btn.addEventListener('click', () => {
+                        state.basics.avatarType = 'preset';
+                        state.basics.avatarPreset = preset.id;
+                        renderAll();
+                    });
+                    container.appendChild(btn);
+                });
+            }
+
+            // Render Links Editor List
+            function renderLinksEditor() {
+                const list = document.getElementById('links-editor-list');
+                list.innerHTML = '';
+
+                if (state.links.length === 0) {
+                    list.innerHTML = `<div class="p-6 text-center rounded-2xl bg-white/20 dark:bg-white/[0.03] border border-dashed border-white/40 dark:border-white/15 text-xs text-slate-600 dark:text-slate-400">No links added yet. Add your first glassy link above!</div>`;
+                    return;
+                }
+
+                state.links.forEach((link, idx) => {
+                    const row = document.createElement('div');
+                    row.className = `p-3 rounded-2xl bg-white/35 dark:bg-white/[0.05] border border-white/50 dark:border-white/10 flex items-center justify-between gap-2.5 transition-opacity ${link.visible ? 'opacity-100' : 'opacity-55'}`;
+
+                    row.innerHTML = `
+                        <div class="flex items-center gap-3 min-w-0 flex-1">
+                            <div class="glass-icon-box w-9 h-9 rounded-xl bg-white/45 dark:bg-white/10 border border-white/55 dark:border-white/15 flex items-center justify-center shrink-0 text-slate-800 dark:text-indigo-200">
+                                ${PLATFORM_ICONS[link.platform] || PLATFORM_ICONS.portfolio}
+                            </div>
+                            <div class="min-w-0 flex-1">
+                                <p class="text-xs sm:text-sm font-semibold text-slate-900 dark:text-white truncate">${escapeHTML(link.title)}</p>
+                                <p class="text-[11px] text-slate-600 dark:text-slate-400 truncate">${escapeHTML(link.url)}</p>
+                            </div>
+                        </div>
+
+                        <div class="flex items-center gap-1 shrink-0">
+                            <!-- Move Up -->
+                            <button type="button" data-action="up" data-idx="${idx}" ${idx === 0 ? 'disabled' : ''} title="Move Up"
+                                class="p-1.5 rounded-lg hover:bg-white/40 dark:hover:bg-white/10 disabled:opacity-30 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="18 15 12 9 6 15"/></svg>
+                            </button>
+                            <!-- Move Down -->
+                            <button type="button" data-action="down" data-idx="${idx}" ${idx === state.links.length - 1 ? 'disabled' : ''} title="Move Down"
+                                class="p-1.5 rounded-lg hover:bg-white/40 dark:hover:bg-white/10 disabled:opacity-30 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="6 9 12 15 18 9"/></svg>
+                            </button>
+                            <!-- Toggle Visibility -->
+                            <button type="button" data-action="toggle" data-idx="${idx}" title="${link.visible ? 'Hide Link' : 'Show Link'}"
+                                class="p-1.5 rounded-lg hover:bg-white/40 dark:hover:bg-white/10 cursor-pointer">
+                                ${link.visible
+                                    ? `<svg class="w-3.5 h-3.5 text-emerald-500 dark:text-emerald-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>`
+                                    : `<svg class="w-3.5 h-3.5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><line x1="2" y1="2" x2="22" y2="22"/></svg>`
+                                }
+                            </button>
+                            <!-- Delete -->
+                            <button type="button" data-action="delete" data-idx="${idx}" title="Remove Link"
+                                class="p-1.5 rounded-lg hover:bg-rose-500/20 text-rose-600 dark:text-rose-300 cursor-pointer">
+                                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                            </button>
+                        </div>
+                    `;
+                    list.appendChild(row);
+                });
+            }
+
+            // Render Mood Grid & Interest Chips
+            function renderVibesControls() {
+                const moodGrid = document.getElementById('mood-grid');
+                moodGrid.innerHTML = '';
+                MOOD_OPTIONS.forEach(m => {
+                    const active = state.vibes.mood === m.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `p-3 rounded-2xl border text-left flex items-center gap-2.5 transition-all cursor-pointer ${active
+                        ? 'bg-white/65 dark:bg-white/15 border-indigo-400/80 shadow-md scale-[1.02]'
+                        : 'bg-white/30 dark:bg-white/[0.04] border-white/45 dark:border-white/10 hover:bg-white/45 dark:hover:bg-white/10'}`;
+                    btn.innerHTML = `
+                        <span class="glass-icon-box w-8 h-8 rounded-xl bg-white/50 dark:bg-white/10 flex items-center justify-center text-base">${m.emoji}</span>
+                        <span class="text-xs font-semibold text-slate-900 dark:text-white">${m.label}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        state.vibes.mood = m.id;
+                        renderAll();
+                    });
+                    moodGrid.appendChild(btn);
+                });
+
+                const chipsContainer = document.getElementById('interest-chips');
+                chipsContainer.innerHTML = '';
+                INTEREST_OPTIONS.forEach(tag => {
+                    const selected = state.vibes.interests.includes(tag);
+                    const chip = document.createElement('button');
+                    chip.type = 'button';
+                    chip.className = `px-3 py-1.5 rounded-full text-xs font-semibold border transition-all cursor-pointer ${selected
+                        ? 'accent-gradient-btn text-white border-white/50'
+                        : 'bg-white/35 dark:bg-white/[0.06] border-white/50 dark:border-white/15 text-slate-700 dark:text-slate-300 hover:bg-white/50 dark:hover:bg-white/10'}`;
+                    chip.textContent = tag;
+                    chip.addEventListener('click', () => {
+                        if (selected) {
+                            state.vibes.interests = state.vibes.interests.filter(t => t !== tag);
+                        } else {
+                            if (state.vibes.interests.length >= 5) {
+                                showToast('Maximum 5 aesthetic tags selected');
+                                return;
+                            }
+                            state.vibes.interests.push(tag);
+                        }
+                        renderAll();
+                    });
+                    chipsContainer.appendChild(chip);
+                });
+
+                const photoGrid = document.getElementById('vibe-photo-grid');
+                photoGrid.innerHTML = '';
+                state.vibes.photos.forEach((photo, index) => {
+                    const item = document.createElement('div');
+                    item.className = 'relative aspect-square rounded-2xl overflow-hidden border border-white/50 dark:border-white/15 bg-white/20';
+                    item.innerHTML = `
+                        <img src="${photo}" alt="Vibe photo ${index + 1}" class="w-full h-full object-cover">
+                        <button type="button" data-remove-photo="${index}" aria-label="Remove photo"
+                            class="absolute top-1 right-1 w-7 h-7 rounded-full bg-slate-950/70 text-white border border-white/40 flex items-center justify-center shadow-md cursor-pointer">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        </button>
+                    `;
+                    photoGrid.appendChild(item);
+                });
+            }
+
+            // Render a real QR code that opens the public profile URL
+            function renderQRCode(url) {
+                const qrImage = document.getElementById('qr-image');
+                qrImage.src = `https://api.qrserver.com/v1/create-qr-code/?size=160x160&margin=8&data=${encodeURIComponent(url)}`;
+            }
+
+            // Render Accent Presets & Apply CSS Theme Variables
+            function renderThemeControlsAndApply() {
+                const root = document.documentElement;
+                const body = document.getElementById('app-body');
+
+                // Dark / Light Mode
+                if (state.theme.darkMode) {
+                    root.classList.add('dark');
+                    body.classList.remove('bg-ambient-light');
+                    body.classList.add('bg-ambient-dark');
+                    document.getElementById('mode-desc').textContent = 'Currently using Dark Smoked Glass';
+                } else {
+                    root.classList.remove('dark');
+                    body.classList.remove('bg-ambient-dark');
+                    body.classList.add('bg-ambient-light');
+                    document.getElementById('mode-desc').textContent = 'Currently using Frosted Light Glass';
+                }
+
+                // Accent Colors
+                const accent = ACCENT_PRESETS.find(a => a.id === state.theme.accentId) || ACCENT_PRESETS[0];
+                root.style.setProperty('--accent-from', accent.from);
+                root.style.setProperty('--accent-via', accent.via);
+                root.style.setProperty('--accent-to', accent.to);
+                root.style.setProperty('--accent-glow', accent.glow);
+
+                // Blur, Opacity & Radius
+                root.style.setProperty('--glass-blur', `${state.theme.blur}px`);
+                root.style.setProperty('--glass-bg-dark', `rgba(255, 255, 255, ${(state.theme.opacity / 100).toFixed(2)})`);
+                root.style.setProperty('--glass-bg-light', `rgba(255, 255, 255, ${Math.min(0.85, 0.35 + state.theme.opacity / 50).toFixed(2)})`);
+                root.style.setProperty('--glass-radius', `${state.theme.radius}px`);
+
+                document.getElementById('val-blur').textContent = `${state.theme.blur}px`;
+                document.getElementById('val-opacity').textContent = `${state.theme.opacity}%`;
+                document.getElementById('val-radius').textContent = `${state.theme.radius}px`;
+
+                // Render Accent Swatches
+                const container = document.getElementById('accent-presets');
+                container.innerHTML = '';
+                ACCENT_PRESETS.forEach(p => {
+                    const active = state.theme.accentId === p.id;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.className = `p-2.5 rounded-2xl border flex items-center gap-2.5 transition-all cursor-pointer ${active
+                        ? 'bg-white/65 dark:bg-white/15 border-white shadow-md scale-[1.02]'
+                        : 'bg-white/30 dark:bg-white/[0.04] border-white/45 dark:border-white/10 hover:bg-white/45 dark:hover:bg-white/10'}`;
+                    btn.innerHTML = `
+                        <span class="w-6 h-6 rounded-lg shrink-0 border border-white/60 shadow-inner" style="background: linear-gradient(135deg, ${p.from}, ${p.to});"></span>
+                        <span class="text-xs font-semibold text-slate-800 dark:text-white truncate">${p.name}</span>
+                    `;
+                    btn.addEventListener('click', () => {
+                        state.theme.accentId = p.id;
+                        renderThemeControlsAndApply();
+                    });
+                    container.appendChild(btn);
+                });
+            }
+
+            // Render Live Preview Card
+            function renderPreviewCard() {
+                renderAvatarHTML(document.getElementById('preview-avatar'), 'text-3xl');
+                renderAvatarHTML(document.getElementById('editor-avatar-preview'), 'text-2xl');
+
+                const cleanHandle = state.basics.handle.replace(/^@+/, '') || 'username';
+                document.getElementById('preview-name').textContent = state.basics.name || 'Your Name';
+                document.getElementById('preview-handle').textContent = `@${cleanHandle}`;
+                const isPublicView = document.body.dataset.publicProfile === 'true';
+                const roleEl = document.getElementById('preview-role');
+                const locationWrap = document.getElementById('preview-location-wrap');
+                const roleLocationDot = document.getElementById('preview-role-location-dot');
+                const bioEl = document.getElementById('preview-bio');
+                const hasCustomRole = !isPublicView || state.basics.role !== DEFAULT_STATE.basics.role;
+                const hasCustomLocation = !isPublicView || state.basics.location !== DEFAULT_STATE.basics.location;
+                roleEl.textContent = state.basics.role || 'Creator';
+                document.getElementById('preview-location').textContent = state.basics.location || 'Earth';
+                roleEl.classList.toggle('hidden', !hasCustomRole);
+                locationWrap.classList.toggle('hidden', !hasCustomLocation);
+                roleLocationDot.classList.toggle('hidden', !(hasCustomRole && hasCustomLocation));
+                bioEl.textContent = state.basics.bio || '';
+                bioEl.classList.toggle('hidden', isPublicView && (!state.basics.bio || state.basics.bio === DEFAULT_STATE.basics.bio));
+
+                // Availability Badge
+                document.getElementById('preview-available-badge').classList.toggle(
+                    'hidden',
+                    !state.basics.available || (isPublicView && state.basics.available === DEFAULT_STATE.basics.available)
+                );
+
+                // Mood Pill
+                const moodObj = MOOD_OPTIONS.find(m => m.id === state.vibes.mood) || MOOD_OPTIONS[0];
+                document.getElementById('preview-mood-emoji').textContent = moodObj.emoji;
+                document.getElementById('preview-mood-label').textContent = moodObj.label;
+                document.getElementById('preview-mood-pill').classList.toggle(
+                    'hidden',
+                    isPublicView && state.vibes.mood === DEFAULT_STATE.vibes.mood
+                );
+
+                // Vibe Note
+                const noteBox = document.getElementById('preview-vibe-note-box');
+                const hasCustomNote = state.vibes.note.trim() && (!isPublicView || state.vibes.note !== DEFAULT_STATE.vibes.note);
+                if (hasCustomNote) {
+                    noteBox.classList.remove('hidden');
+                    document.getElementById('preview-vibe-note').textContent = state.vibes.note;
+                } else {
+                    noteBox.classList.add('hidden');
+                }
+
+                // Interest Chips
+                const chipsEl = document.getElementById('preview-chips');
+                const publicChips = isPublicView && JSON.stringify(state.vibes.interests) === JSON.stringify(DEFAULT_STATE.vibes.interests)
+                    ? []
+                    : state.vibes.interests;
+                chipsEl.innerHTML = publicChips.map(tag => `
+                    <span class="px-2.5 py-1 rounded-full bg-white/45 dark:bg-white/10 border border-white/55 dark:border-white/15 text-[11px] font-medium text-slate-800 dark:text-slate-200">
+                        #${escapeHTML(tag)}
+                    </span>
+                `).join('');
+                chipsEl.classList.toggle('hidden', publicChips.length === 0);
+
+                // Vibe Photos
+                const photosEl = document.getElementById('preview-vibe-photos');
+                if (state.vibes.photos.length) {
+                    photosEl.classList.remove('hidden');
+                    photosEl.innerHTML = state.vibes.photos.map((photo, index) => `
+                        <button type="button" data-open-vibe-photo="${index}" aria-label="View vibe photo ${index + 1}"
+                            class="aspect-square w-full rounded-2xl overflow-hidden border border-white/55 dark:border-white/15 shadow-sm cursor-pointer hover:scale-[1.03] transition-transform">
+                            <img src="${photo}" alt="Vibe photo ${index + 1}" class="w-full h-full object-cover">
+                        </button>
+                    `).join('');
+                } else {
+                    photosEl.classList.add('hidden');
+                    photosEl.innerHTML = '';
+                }
+
+                // Music Card
+                const musicCard = document.getElementById('preview-music-card');
+                const isDefaultMusic = state.vibes.songTitle === DEFAULT_STATE.vibes.songTitle
+                    && state.vibes.songArtist === DEFAULT_STATE.vibes.songArtist
+                    && !state.vibes.spotifyUrl;
+                musicCard.classList.toggle('hidden', !state.vibes.musicEnabled || (isPublicView && isDefaultMusic));
+                document.getElementById('preview-song-title').textContent = state.vibes.songTitle || 'Untitled Track';
+                document.getElementById('preview-song-artist').textContent = `${state.vibes.songArtist || 'Unknown Artist'} • Favorite on Spotify`;
+                if (state.vibes.spotifyUrl) {
+                    musicCard.href = state.vibes.spotifyUrl;
+                    musicCard.classList.remove('pointer-events-none');
+                } else {
+                    musicCard.removeAttribute('href');
+                    musicCard.classList.add('pointer-events-none');
+                }
+
+                const spotifyPlayer = document.getElementById('preview-spotify-player');
+                const spotifyEmbed = document.getElementById('spotify-embed');
+                const embedUrl = getSpotifyEmbedUrl(state.vibes.spotifyUrl);
+                if (embedUrl && state.vibes.musicEnabled) {
+                    musicCard.classList.add('hidden');
+                    spotifyPlayer.classList.remove('hidden');
+                    spotifyEmbed.src = embedUrl;
+                } else {
+                    spotifyPlayer.classList.add('hidden');
+                    spotifyEmbed.removeAttribute('src');
+                }
+
+                // Visible Links
+                const linksList = document.getElementById('preview-links-list');
+                const linksMatchDefaults = JSON.stringify(state.links) === JSON.stringify(DEFAULT_STATE.links);
+                const visibleLinks = isPublicView && linksMatchDefaults
+                    ? []
+                    : state.links.filter(l => l.visible);
+                linksList.innerHTML = visibleLinks.map(link => `
+                    <a href="${escapeHTML(link.url)}" target="_blank" rel="noopener noreferrer"
+                        class="glass-icon-box group flex items-center justify-center p-3 rounded-2xl bg-white/45 dark:bg-white/[0.08] hover:bg-white/65 dark:hover:bg-white/15 border border-white/60 dark:border-white/15 text-slate-900 dark:text-white text-center">
+                        <div class="flex items-center justify-center gap-3 min-w-0">
+                            <span class="w-8 h-8 rounded-xl bg-white/55 dark:bg-white/10 border border-white/60 dark:border-white/15 flex items-center justify-center shrink-0 text-slate-800 dark:text-indigo-200">
+                                ${PLATFORM_ICONS[link.platform] || PLATFORM_ICONS.portfolio}
+                            </span>
+                            <span class="text-xs sm:text-sm font-semibold truncate">${escapeHTML(link.title)}</span>
+                        </div>
+                        <svg class="w-4 h-4 opacity-60 group-hover:opacity-100 group-hover:translate-x-0.5 transition-all shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="7" y1="17" x2="17" y2="7"/><polyline points="7 7 17 7 17 17"/>
+                        </svg>
+                    </a>
+                `).join('');
+
+                const hdDropList = document.getElementById('preview-hd-drop-list');
+                if (state.hdDrops.length) {
+                    hdDropList.classList.remove('hidden');
+                    hdDropList.innerHTML = state.hdDrops.map((file, index) => `
+                        <div class="glass-icon-box flex items-center justify-between gap-2 p-3 rounded-2xl bg-white/45 dark:bg-white/[0.08] border border-white/60 dark:border-white/15 text-slate-900 dark:text-white">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-8 h-8 rounded-xl bg-white/55 dark:bg-white/10 border border-white/60 dark:border-white/15 flex items-center justify-center shrink-0">
+                                    ${file.type && file.type.startsWith('image/') ? '🖼️' : file.type && file.type.startsWith('video/') ? '🎬' : '📄'}
+                                </span>
+                                <div class="min-w-0 text-left">
+                                    <p class="text-xs font-semibold truncate">${escapeHTML(file.name)}</p>
+                                    <p class="text-[10px] opacity-70">${formatFileSize(file.size)}</p>
+                                </div>
+                            </div>
+                            <div class="flex items-center gap-1.5 shrink-0">
+                                <a href="${file.dataUrl}" download="${escapeHTML(file.name)}" target="_blank"
+                                    class="px-2.5 py-1.5 rounded-xl bg-white/45 dark:bg-white/10 border border-white/50 dark:border-white/15 text-[10px] font-semibold">
+                                    Download
+                                </a>
+                                <button type="button" data-share-hd-file="${index}"
+                                    class="px-2.5 py-1.5 rounded-xl bg-white/45 dark:bg-white/10 border border-white/50 dark:border-white/15 text-[10px] font-semibold cursor-pointer">
+                                    AirDrop
+                                </button>
+                            </div>
+                        </div>
+                    `).join('');
+                } else {
+                    hdDropList.classList.add('hidden');
+                    hdDropList.innerHTML = '';
+                }
+
+                // Update Share Tab URL & QR
+                let shareUrl;
+                if (window.location.protocol === 'file:') {
+                    shareUrl = new URL('https://advisory-mature-authority-acm.trycloudflare.com/orca_share_media1796902587037_7536755708421905668.html');
+                } else {
+                    shareUrl = new URL(window.location.href);
+                }
+                shareUrl.search = '';
+                shareUrl.hash = '';
+                shareUrl.searchParams.set('profile', cleanHandle);
+                document.getElementById('share-url-input').value = shareUrl.href;
+                document.getElementById('qr-card-title').textContent = `@${cleanHandle}`;
+                renderQRCode(shareUrl.href);
+            }
+
+            // Sync Inputs with State
+            function syncInputsFromState() {
+                document.getElementById('input-name').value = state.basics.name;
+                document.getElementById('input-handle').value = state.basics.handle;
+                document.getElementById('input-role').value = state.basics.role;
+                document.getElementById('input-location').value = state.basics.location;
+                document.getElementById('input-bio').value = state.basics.bio;
+                document.getElementById('bio-counter').textContent = `${state.basics.bio.length} / 160`;
+                document.getElementById('toggle-available').checked = state.basics.available;
+
+                document.getElementById('input-vibe-note').value = state.vibes.note;
+                document.getElementById('toggle-music').checked = state.vibes.musicEnabled;
+                document.getElementById('input-song-title').value = state.vibes.songTitle;
+                document.getElementById('input-song-artist').value = state.vibes.songArtist;
+                document.getElementById('input-spotify-url').value = state.vibes.spotifyUrl || '';
+
+                document.getElementById('slider-blur').value = state.theme.blur;
+                document.getElementById('slider-opacity').value = state.theme.opacity;
+                document.getElementById('slider-radius').value = state.theme.radius;
+            }
+
+            function renderAll() {
+                renderAvatarPresets();
+                renderLinksEditor();
+                renderVibesControls();
+                renderThemeControlsAndApply();
+                renderHDDropList();
+                renderPreviewCard();
+            }
+
+            // ==================== EVENT LISTENERS ====================
+
+            // Basics Inputs
+            document.getElementById('input-name').addEventListener('input', (e) => {
+                state.basics.name = e.target.value;
+                renderPreviewCard();
+            });
+            document.getElementById('input-handle').addEventListener('input', (e) => {
+                state.basics.handle = e.target.value.replace(/\s+/g, '').toLowerCase();
+                renderPreviewCard();
+            });
+            document.getElementById('input-role').addEventListener('input', (e) => {
+                state.basics.role = e.target.value;
+                renderPreviewCard();
+            });
+            document.getElementById('input-location').addEventListener('input', (e) => {
+                state.basics.location = e.target.value;
+                renderPreviewCard();
+            });
+            document.getElementById('input-bio').addEventListener('input', (e) => {
+                state.basics.bio = e.target.value;
+                document.getElementById('bio-counter').textContent = `${e.target.value.length} / 160`;
+                renderPreviewCard();
+            });
+            document.getElementById('toggle-available').addEventListener('change', (e) => {
+                state.basics.available = e.target.checked;
+                renderPreviewCard();
+            });
+
+            // Avatar Photo Upload
+            document.getElementById('avatar-upload').addEventListener('change', (e) => {
+                const file = e.target.files[0];
+                if (!file) return;
+                const reader = new FileReader();
+                reader.onload = (ev) => {
+                    state.basics.avatarType = 'upload';
+                    state.basics.avatarDataUrl = ev.target.result;
+                    renderAll();
+                    showToast('Custom avatar uploaded');
+                };
+                reader.readAsDataURL(file);
+            });
+
+            // Links Add & Actions
+            document.getElementById('add-link-form').addEventListener('submit', (e) => {
+                e.preventDefault();
+                const platform = document.getElementById('new-link-platform').value;
+                const titleInput = document.getElementById('new-link-title');
+                const urlInput = document.getElementById('new-link-url');
+
+                let rawUrl = urlInput.value.trim();
+                if (!rawUrl) return;
+                if (!/^https?:\/\//i.test(rawUrl)) {
+                    rawUrl = 'https://' + rawUrl;
+                }
+
+                const defaultTitles = {
+                    portfolio: 'My Portfolio',
+                    instagram: 'Instagram',
+                    tiktok: 'TikTok',
+                    facebook: 'Facebook',
+                    github: 'GitHub',
+                    youtube: 'YouTube',
+                    x: 'X (Twitter)'
+                };
+
+                state.links.push({
+                    id: 'link_' + Date.now(),
+                    platform,
+                    title: titleInput.value.trim() || defaultTitles[platform],
+                    url: rawUrl,
+                    visible: true
+                });
+
+                titleInput.value = '';
+                urlInput.value = '';
+                renderLinksEditor();
+                renderPreviewCard();
+                showToast('New glass link added');
+            });
+
+            document.getElementById('links-editor-list').addEventListener('click', (e) => {
+                const btn = e.target.closest('button[data-action]');
+                if (!btn) return;
+                const action = btn.getAttribute('data-action');
+                const idx = parseInt(btn.getAttribute('data-idx'), 10);
+
+                if (action === 'up' && idx > 0) {
+                    [state.links[idx - 1], state.links[idx]] = [state.links[idx], state.links[idx - 1]];
+                } else if (action === 'down' && idx < state.links.length - 1) {
+                    [state.links[idx + 1], state.links[idx]] = [state.links[idx], state.links[idx + 1]];
+                } else if (action === 'toggle') {
+                    state.links[idx].visible = !state.links[idx].visible;
+                } else if (action === 'delete') {
+                    state.links.splice(idx, 1);
+                    showToast('Link removed');
+                }
+                renderLinksEditor();
+                renderPreviewCard();
+            });
+
+            // Vibes Inputs
+            document.getElementById('input-vibe-note').addEventListener('input', (e) => {
+                state.vibes.note = e.target.value;
+                renderPreviewCard();
+            });
+            document.getElementById('toggle-music').addEventListener('change', (e) => {
+                state.vibes.musicEnabled = e.target.checked;
+                renderPreviewCard();
+            });
+            document.getElementById('input-song-title').addEventListener('input', (e) => {
+                state.vibes.songTitle = e.target.value;
+                renderPreviewCard();
+            });
+            document.getElementById('input-song-artist').addEventListener('input', (e) => {
+                state.vibes.songArtist = e.target.value;
+                renderPreviewCard();
+            });
+            document.getElementById('input-spotify-url').addEventListener('input', (e) => {
+                const value = e.target.value.trim();
+                if (value && !/^https?:\/\/(open\.)?spotify\.com\//i.test(value)) {
+                    e.target.setCustomValidity('Paste a valid Spotify song link.');
+                } else {
+                    e.target.setCustomValidity('');
+                    state.vibes.spotifyUrl = value;
+                    renderPreviewCard();
+                }
+            });
+
+            let currentVibePhotoIndex = 0;
+            const vibeLightbox = document.getElementById('vibe-photo-lightbox');
+            const vibeLightboxImage = document.getElementById('vibe-lightbox-image');
+
+            function openVibeLightbox(index) {
+                if (!state.vibes.photos.length) return;
+                currentVibePhotoIndex = (index + state.vibes.photos.length) % state.vibes.photos.length;
+                vibeLightboxImage.src = state.vibes.photos[currentVibePhotoIndex];
+                vibeLightbox.classList.remove('hidden');
+                vibeLightbox.classList.add('flex');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeVibeLightbox() {
+                vibeLightbox.classList.add('hidden');
+                vibeLightbox.classList.remove('flex');
+                vibeLightboxImage.removeAttribute('src');
+                document.body.style.overflow = '';
+            }
+
+            document.getElementById('preview-vibe-photos').addEventListener('click', (e) => {
+                const photoButton = e.target.closest('[data-open-vibe-photo]');
+                if (!photoButton) return;
+                openVibeLightbox(parseInt(photoButton.getAttribute('data-open-vibe-photo'), 10));
+            });
+
+            document.getElementById('close-vibe-lightbox').addEventListener('click', closeVibeLightbox);
+            document.getElementById('previous-vibe-photo').addEventListener('click', () => openVibeLightbox(currentVibePhotoIndex - 1));
+            document.getElementById('next-vibe-photo').addEventListener('click', () => openVibeLightbox(currentVibePhotoIndex + 1));
+            vibeLightbox.addEventListener('click', (e) => {
+                if (e.target === vibeLightbox) closeVibeLightbox();
+            });
+            document.addEventListener('keydown', (e) => {
+                if (vibeLightbox.classList.contains('hidden')) return;
+                if (e.key === 'Escape') closeVibeLightbox();
+                if (e.key === 'ArrowLeft') openVibeLightbox(currentVibePhotoIndex - 1);
+                if (e.key === 'ArrowRight') openVibeLightbox(currentVibePhotoIndex + 1);
+            });
+
+            document.getElementById('vibe-photo-upload').addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files || []).filter(file => file.type.startsWith('image/'));
+                if (!files.length) return;
+
+                const remaining = 6 - state.vibes.photos.length;
+                if (remaining <= 0) {
+                    showToast('Maximum 6 vibe photos');
+                    e.target.value = '';
+                    return;
+                }
+
+                const selectedFiles = files.slice(0, remaining);
+                for (const file of selectedFiles) {
+                    try {
+                        const dataUrl = await compressVibePhoto(file);
+                        state.vibes.photos.push(dataUrl);
+                    } catch (error) {
+                        console.warn('Could not process photo:', error);
+                    }
+                }
+
+                e.target.value = '';
+                renderAll();
+                showToast(selectedFiles.length === 1 ? 'Photo added to Vibes' : `${selectedFiles.length} photos added to Vibes`);
+            });
+
+            document.getElementById('vibe-photo-grid').addEventListener('click', (e) => {
+                const removeButton = e.target.closest('[data-remove-photo]');
+                if (!removeButton) return;
+                const index = parseInt(removeButton.getAttribute('data-remove-photo'), 10);
+                state.vibes.photos.splice(index, 1);
+                renderAll();
+                showToast('Vibe photo removed');
+            });
+
+            function compressVibePhoto(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onerror = reject;
+                    reader.onload = () => {
+                        const image = new Image();
+                        image.onerror = reject;
+                        image.onload = () => {
+                            const maxSize = 1200;
+                            const scale = Math.min(1, maxSize / Math.max(image.naturalWidth, image.naturalHeight));
+                            const canvas = document.createElement('canvas');
+                            canvas.width = Math.round(image.naturalWidth * scale);
+                            canvas.height = Math.round(image.naturalHeight * scale);
+                            const context = canvas.getContext('2d');
+                            context.drawImage(image, 0, 0, canvas.width, canvas.height);
+                            resolve(canvas.toDataURL('image/jpeg', 0.82));
+                        };
+                        image.src = reader.result;
+                    };
+                    reader.readAsDataURL(file);
+                });
+            }
+
+            // Share Copy & Quick Share
+            function renderHDDropList() {
+                const list = document.getElementById('hd-drop-list');
+                if (!state.hdDrops.length) {
+                    list.innerHTML = '<div class="sm:col-span-2 p-5 text-center rounded-2xl bg-white/20 dark:bg-white/[0.03] border border-dashed border-white/40 dark:border-white/15 text-xs text-slate-600 dark:text-slate-400">No HD files added yet</div>';
+                    return;
+                }
+                list.innerHTML = state.hdDrops.map((file, index) => `
+                    <div class="flex items-center justify-between gap-3 p-3 rounded-2xl bg-white/30 dark:bg-white/[0.05] border border-white/50 dark:border-white/10">
+                        <div class="flex items-center gap-2.5 min-w-0">
+                            <span class="w-9 h-9 rounded-xl bg-white/50 dark:bg-white/10 border border-white/50 dark:border-white/15 flex items-center justify-center shrink-0">
+                                ${file.type && file.type.startsWith('image/') ? '🖼️' : file.type && file.type.startsWith('video/') ? '🎬' : '📄'}
+                            </span>
+                            <div class="min-w-0">
+                                <p class="text-xs font-semibold text-slate-900 dark:text-white truncate">${escapeHTML(file.name)}</p>
+                                <p class="text-[10px] text-slate-500 dark:text-slate-400">${formatFileSize(file.size)}</p>
+                            </div>
+                        </div>
+                        <button type="button" data-remove-hd-drop="${index}" aria-label="Remove ${escapeHTML(file.name)}"
+                            class="w-8 h-8 rounded-xl bg-rose-500/10 border border-rose-400/30 text-rose-600 dark:text-rose-300 flex items-center justify-center shrink-0 cursor-pointer">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                        </button>
+                    </div>
+                `).join('');
+            }
+
+            document.getElementById('hd-drop-input').addEventListener('change', async (e) => {
+                const files = Array.from(e.target.files || []);
+                if (!files.length) return;
+
+                const remaining = 12 - state.hdDrops.length;
+                if (remaining <= 0) {
+                    showToast('Maximum 12 HD drop files');
+                    e.target.value = '';
+                    return;
+                }
+
+                let added = 0;
+                for (const file of files.slice(0, remaining)) {
+                    if (file.size > 25 * 1024 * 1024) {
+                        showToast(`${file.name} exceeds 25 MB`);
+                        continue;
+                    }
+                    const dataUrl = await new Promise((resolve, reject) => {
+                        const reader = new FileReader();
+                        reader.onload = () => resolve(reader.result);
+                        reader.onerror = reject;
+                        reader.readAsDataURL(file);
+                    });
+                    state.hdDrops.push({ name: file.name, size: file.size, type: file.type, dataUrl });
+                    added++;
+                }
+                e.target.value = '';
+                renderHDDropList();
+                renderPreviewCard();
+                if (added) showToast(`${added} HD file${added === 1 ? '' : 's'} added`);
+            });
+
+            document.getElementById('hd-drop-list').addEventListener('click', (e) => {
+                const removeButton = e.target.closest('[data-remove-hd-drop]');
+                if (!removeButton) return;
+                const index = parseInt(removeButton.getAttribute('data-remove-hd-drop'), 10);
+                state.hdDrops.splice(index, 1);
+                renderHDDropList();
+                renderPreviewCard();
+                showToast('HD file removed');
+            });
+
+            document.getElementById('preview-hd-drop-list').addEventListener('click', async (e) => {
+                const shareButton = e.target.closest('[data-share-hd-file]');
+                if (!shareButton) return;
+                const index = parseInt(shareButton.getAttribute('data-share-hd-file'), 10);
+                const file = state.hdDrops[index];
+                if (!file) return;
+                if (!navigator.canShare) {
+                    showToast('Open this page in iPhone Safari to use AirDrop');
+                    return;
+                }
+                try {
+                    const sharedFile = dataUrlToFile(file.dataUrl, file.name, file.type);
+                    if (!navigator.canShare({ files: [sharedFile] })) {
+                        showToast('This file type cannot be shared through AirDrop');
+                        return;
+                    }
+                    await navigator.share({ files: [sharedFile], title: file.name });
+                } catch (error) {
+                    if (error.name !== 'AbortError') showToast('Could not open AirDrop');
+                }
+            });
+
+            function dataUrlToFile(dataUrl, fileName, fileType) {
+                const binary = atob(dataUrl.split(',')[1]);
+                const bytes = new Uint8Array(binary.length);
+                for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+                return new File([bytes], fileName, { type: fileType || 'application/octet-stream' });
+            }
+
+            async function openNativeShare(data) {
+                if (!navigator.share) {
+                    if (data.url) {
+                        const input = document.createElement('textarea');
+                        input.value = data.url;
+                        document.body.appendChild(input);
+                        input.select();
+                        document.execCommand('copy');
+                        input.remove();
+                    }
+                    showToast('iPhone Share / AirDrop is available in Safari');
+                    return;
+                }
+                try {
+                    await navigator.share(data);
+                } catch (error) {
+                    if (error.name !== 'AbortError') showToast('Could not open the Share Sheet');
+                }
+            }
+
+            document.getElementById('copy-link-btn').addEventListener('click', () => {
+                const urlInput = document.getElementById('share-url-input');
+                urlInput.select();
+                urlInput.setSelectionRange(0, 99999);
+                document.execCommand('copy');
+                showToast('Profile link copied to clipboard!');
+            });
+
+            document.getElementById('native-share-link-btn').addEventListener('click', () => {
+                openNativeShare({
+                    title: `${state.basics.name} - Glass Profile`,
+                    text: `View ${state.basics.name}'s live glass profile`,
+                    url: document.getElementById('share-url-input').value
+                });
+            });
+
+            document.querySelectorAll('.quick-share-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = btn.getAttribute('data-share');
+                    if (target === 'X' || target === 'Messenger' || target === 'Instagram Story') {
+                        openNativeShare({
+                            title: `${state.basics.name} - Glass Profile`,
+                            url: document.getElementById('share-url-input').value
+                        });
+                    } else {
+                        showToast(`Prepared glass card for ${target}`);
+                    }
+                });
+            });
+
+            // Theme Controls
+            document.getElementById('theme-mode-btn').addEventListener('click', () => {
+                state.theme.darkMode = !state.theme.darkMode;
+                renderThemeControlsAndApply();
+            });
+
+            document.getElementById('slider-blur').addEventListener('input', (e) => {
+                state.theme.blur = parseInt(e.target.value, 10);
+                renderThemeControlsAndApply();
+            });
+            document.getElementById('slider-opacity').addEventListener('input', (e) => {
+                state.theme.opacity = parseInt(e.target.value, 10);
+                renderThemeControlsAndApply();
+            });
+            document.getElementById('slider-radius').addEventListener('input', (e) => {
+                state.theme.radius = parseInt(e.target.value, 10);
+                renderThemeControlsAndApply();
+            });
+
+            async function publishProfile(serialized) {
+                localStorage.setItem(STORAGE_KEY, serialized);
+                localStorage.setItem(PUBLIC_PROFILE_KEY, serialized);
+
+                if ('BroadcastChannel' in window) {
+                    const channel = new BroadcastChannel('glass-profile-publish');
+                    channel.postMessage({ state });
+                    channel.close();
+                }
+
+                if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                    const response = await fetch('/api/profile', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: serialized
+                    });
+                    if (!response.ok) throw new Error('Upload server rejected the profile');
+                    return true;
+                }
+                return false;
+            }
+
+            // Save & Reset Actions
+            document.getElementById('save-btn').addEventListener('click', () => {
+                try {
+                    const serialized = JSON.stringify(state);
+                    publishProfile(serialized).catch(() => showToast('Saved locally, but publish server is unavailable'));
+                    showToast('Profile changes saved and published!');
+                } catch (err) {
+                    showToast('Saved for current session');
+                }
+            });
+
+            document.getElementById('upload-profile-btn').addEventListener('click', async () => {
+                const button = document.getElementById('upload-profile-btn');
+                button.disabled = true;
+                button.querySelector('span').textContent = 'Uploading...';
+                try {
+                    await publishProfile(JSON.stringify(state));
+                    renderAll();
+                    showToast('Complete profile uploaded to public link!');
+                } catch (error) {
+                    showToast('Upload failed. Please keep the server running.');
+                } finally {
+                    button.disabled = false;
+                    button.querySelector('span').textContent = 'Upload Profile';
+                }
+            });
+
+            document.getElementById('reset-btn').addEventListener('click', () => {
+                state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+                localStorage.removeItem(STORAGE_KEY);
+                syncInputsFromState();
+                renderAll();
+                showToast('Reset to default glass profile');
+            });
+
+            document.getElementById('signout-btn').addEventListener('click', () => {
+                sessionStorage.removeItem('profile_logged_in');
+                if (window.location.protocol === 'file:') {
+                    window.location.href = './orca_share_media1796902565845_7536755619534616606.html';
+                } else {
+                    const loginUrl = new URL(window.location.href);
+                    loginUrl.pathname = '/orca_share_media1796902565845_7536755619534616606.html';
+                    loginUrl.search = '';
+                    loginUrl.hash = '';
+                    window.location.href = loginUrl.href;
+                }
+            });
+
+            // Utility: Escape HTML
+            function escapeHTML(str) {
+                return String(str)
+                    .replace(/&/g, '&amp;')
+                    .replace(/</g, '&lt;')
+                    .replace(/>/g, '&gt;')
+                    .replace(/"/g, '&quot;')
+                    .replace(/'/g, '&#39;');
+            }
+
+            function formatFileSize(bytes) {
+                if (!bytes) return '0 KB';
+                const units = ['B', 'KB', 'MB', 'GB'];
+                const index = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
+                const value = bytes / Math.pow(1024, index);
+                return `${value >= 10 || index === 0 ? value.toFixed(0) : value.toFixed(1)} ${units[index]}`;
+            }
+
+            function setupPublicProfileView() {
+                const params = new URLSearchParams(window.location.search);
+                if (!params.has('profile')) return;
+                document.body.dataset.publicProfile = 'true';
+
+                const header = document.querySelector('header');
+                const main = document.querySelector('main');
+                const editor = document.getElementById('editor-column');
+                const preview = document.getElementById('preview-column');
+                const previewHeader = preview ? preview.querySelector(':scope > div:first-child') : null;
+                if (header) header.style.display = 'none';
+                if (editor) editor.style.display = 'none';
+                if (previewHeader) previewHeader.style.display = 'none';
+                if (main) {
+                    main.style.display = 'flex';
+                    main.style.justifyContent = 'center';
+                    main.style.paddingTop = '2rem';
+                    main.style.gridTemplateColumns = 'none';
+                }
+                if (preview) {
+                    preview.classList.remove('hidden');
+                    preview.style.display = 'block';
+                    preview.style.position = 'relative';
+                    preview.style.top = 'auto';
+                    preview.style.width = 'min(520px, 100%)';
+                }
+                document.title = `${state.basics.name} - Glass Profile`;
+
+                if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
+                    fetch('/api/profile', { cache: 'no-store' })
+                        .then(response => response.ok ? response.json() : null)
+                        .then(published => {
+                            if (!published || typeof published !== 'object' || !published.basics) return;
+                            state = {
+                                basics: { ...DEFAULT_STATE.basics, ...published.basics },
+                                links: Array.isArray(published.links) ? published.links : DEFAULT_STATE.links,
+                                vibes: { ...DEFAULT_STATE.vibes, ...published.vibes },
+                                theme: { ...DEFAULT_STATE.theme, ...published.theme },
+                                hdDrops: Array.isArray(published.hdDrops) ? published.hdDrops : [],
+                                sharePhotos: Array.isArray(published.sharePhotos) ? published.sharePhotos : [],
+                                shareLinks: Array.isArray(published.shareLinks) ? published.shareLinks : []
+                            };
+                            syncInputsFromState();
+                            renderAll();
+                        })
+                        .catch(() => {});
+                }
+            }
+
+            // Initialize
+            syncInputsFromState();
+            renderAll();
+            setupPublicProfileView();
+        });
+    </script>
+</body>
+</html>
