@@ -2003,6 +2003,9 @@
                     const publishedProfileUrl = isGitHubPages
                         ? new URL('./published-profile.json', window.location.href)
                         : new URL('/api/profile', window.location.origin);
+                    if (isGitHubPages) {
+                        publishedProfileUrl.searchParams.set('v', Date.now().toString());
+                    }
                     fetch(publishedProfileUrl, { cache: 'no-store' })
                         .then(response => response.ok ? response.json() : null)
                         .then(published => {
