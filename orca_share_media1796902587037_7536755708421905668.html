@@ -1883,7 +1883,10 @@
                 }
 
                 if (window.location.protocol === 'http:' || window.location.protocol === 'https:') {
-                    const response = await fetch('/api/profile', {
+                    const apiUrl = window.location.hostname.endsWith('.github.io')
+                        ? 'https://referenced-linda-journey-masters.trycloudflare.com/api/profile'
+                        : '/api/profile';
+                    const response = await fetch(apiUrl, {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: serialized
