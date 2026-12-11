@@ -1969,6 +1969,10 @@
             function setupPublicProfileView() {
                 const params = new URLSearchParams(window.location.search);
                 const isGitHubPages = window.location.hostname.endsWith('.github.io');
+                const isEditorPage = window.location.pathname.endsWith(
+                    'orca_share_media1796902587037_7536755708421905668.html'
+                );
+                if (isEditorPage) return;
                 if (!params.has('profile') && !isGitHubPages) return;
                 document.body.dataset.publicProfile = 'true';
 
