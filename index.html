@@ -878,7 +878,7 @@
 
     <!-- ==================== APPLICATION LOGIC ==================== -->
     <script>
-        document.addEventListener('DOMContentLoaded', () => {
+        document.addEventListener('DOMContentLoaded', async () => {
             const STORAGE_KEY = 'glass_profile_studio_v1';
             const PUBLIC_PROFILE_KEY = 'glass_public_profile_v1';
 
@@ -2068,10 +2068,10 @@
             }
 
             // Initialize
+            await loadPublishedProfileForEditor();
             syncInputsFromState();
             renderAll();
             setupPublicProfileView();
-            loadPublishedProfileForEditor();
         });
     </script>
 </body>
