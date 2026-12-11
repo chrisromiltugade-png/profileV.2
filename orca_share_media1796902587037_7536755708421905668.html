@@ -2029,10 +2029,49 @@
                 }
             }
 
+            async function loadPublishedProfileForEditor() {
+                const params = new URLSearchParams(window.location.search);
+                if (params.has('profile')) return;
+
+                const isEditorPage = window.location.pathname.endsWith(
+                    'orca_share_media1796902587037_7536755708421905668.html'
+                );
+                const isGitHubPages = window.location.hostname.endsWith('.github.io');
+                if (!isEditorPage && !isGitHubPages) return;
+
+                const profileUrl = isGitHubPages
+                    ? new URL('./published-profile.json', window.location.href)
+                    : new URL('/api/profile', window.location.origin);
+                if (isGitHubPages) {
+                    profileUrl.searchParams.set('v', Date.now().toString());
+                }
+
+                try {
+                    const response = await fetch(profileUrl, { cache: 'no-store' });
+                    if (!response.ok) return;
+                    const published = await response.json();
+                    if (!published || typeof published !== 'object' || !published.basics) return;
+                    state = {
+                        basics: { ...DEFAULT_STATE.basics, ...published.basics },
+                        links: Array.isArray(published.links) ? published.links : DEFAULT_STATE.links,
+                        vibes: { ...DEFAULT_STATE.vibes, ...published.vibes },
+                        theme: { ...DEFAULT_STATE.theme, ...published.theme },
+                        hdDrops: Array.isArray(published.hdDrops) ? published.hdDrops : [],
+                        sharePhotos: Array.isArray(published.sharePhotos) ? published.sharePhotos : [],
+                        shareLinks: Array.isArray(published.shareLinks) ? published.shareLinks : []
+                    };
+                    syncInputsFromState();
+                    renderAll();
+                } catch (error) {
+                    console.warn('Could not preload published profile:', error);
+                }
+            }
+
             // Initialize
             syncInputsFromState();
             renderAll();
             setupPublicProfileView();
+            loadPublishedProfileForEditor();
         });
     </script>
 </body>
